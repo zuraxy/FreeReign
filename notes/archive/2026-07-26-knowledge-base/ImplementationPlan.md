@@ -165,21 +165,21 @@ Architecture is fixed by [ArchitectureDecisions.md](./ArchitectureDecisions.md) 
 - **Objective:** Create a `uv` project (Python 3.11, lockfile) runnable in WSL2, with a CLI entry point (`rdj`), config for the library and store roots, lint/format/test tooling, and a README for WSL setup (ffmpeg, rubberband).
 - **Dependencies:** None.
 - **Acceptance criteria:** `uv run rdj --help` works in WSL2; tests run; the store root is configurable and gitignored.
-- **Status:** Not started.
+- **Status:** Complete. `engine/` uv project (Python 3.11, universal lock for Linux + Windows, `cu128`/`cpu` torch extras), `rdj` CLI, doctor, WSL setup script.
 
 ### ENG-002 — Ingest and track identity
 
 - **Objective:** Read `songs/manifest.csv` plus ID3 `WOAS` tags, dedupe by Spotify ID, register audio sources, compute content hashes, and tag MVP membership (D8).
 - **Dependencies:** ENG-001.
 - **Acceptance criteria:** 2,384 unique track IDs; MVP set flagged; music-video sources flagged; rerunning is idempotent.
-- **Status:** Not started.
+- **Status:** Complete. Manifest grouping by Spotify ID, primary-source resolution with ID3 `WOAS` fallback for the ~8% of sanitized file names, sha256 with size/mtime cache, MVP and music-video flags. Measured: 2,384 unique tracks; MVP 1,428.
 
 ### ENG-003 — Analyzer framework and store
 
 - **Objective:** Implement the per-track folder store, the versioned analyzer stamp, stale detection and refresh, the `overrides.json` precedence rule, and a rebuildable SQLite + sqlite-vec index (D10).
 - **Dependencies:** ENG-002.
 - **Acceptance criteria:** Bumping an analyzer version re-runs only that analyzer; overrides survive re-analysis; the index rebuilds from JSON alone.
-- **Status:** Not started.
+- **Status:** In progress. Done: per-track store, stamps, staleness, atomic writes, overrides read path, cross-machine merge. Not started: SQLite + sqlite-vec index.
 
 ### ENG-004 — Light-tier analyzers
 
@@ -227,11 +227,11 @@ Architecture is fixed by [ArchitectureDecisions.md](./ArchitectureDecisions.md) 
 
 ## M3 — Heavy tier and signature moves
 
-### ENG-010 — Portable heavy-tier batch job
+### ENG-010 — Portable heavy-tier batch job (pulled forward before M1)
 
 - **Objective:** Make the heavy tier a resumable batch command (`rdj analyze --tier heavy`) that runs on the collaborator's RTX 4060 laptop under WSL2 + CUDA (cloud container as fallback). It produces Demucs stems and WhisperX word-timestamped lyrics for the MVP set as separate sequential passes, then exports `library/` artifacts that merge back into the main store.
 - **Acceptance criteria:** A 10-track benchmark run reports per-track time and VRAM peak; the job resumes after interruption; merged outputs pass stale checks on the main machine.
-- **Status:** Not started.
+- **Status:** In progress. Code complete and verified end-to-end on CPU with one real track (htdemucs + Whisper small): stems, aligned lyrics, resume, staleness. Not yet run on the GPU machine; the 10-track benchmark is pending.
 
 ### ENG-011 — Lyric/phoneme index and `wordplay_cut` / `toneplay_cut`
 

@@ -1,0 +1,2 @@
+# Shell scripts (hooks, setup) must keep LF endings or bash fails on them in WSL and Git Bash.
+*.sh text eol=lf

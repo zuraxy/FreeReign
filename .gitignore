@@ -232,5 +232,7 @@ desktop.ini
 .idea/
 *.swp
 
-# Claude Code local settings (may contain machine-specific permissions)
+# Claude Code personal layers (shared rules live in CLAUDE.md and .claude/settings.json)
 .claude/settings.local.json
+CLAUDE.local.md
+**/CLAUDE.local.md

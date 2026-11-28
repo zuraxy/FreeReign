@@ -1,0 +1,42 @@
+# notes/
+
+Research, audits, experiment write-ups and the archive. This is working material: useful to
+read, never authoritative. If a note and a root document disagree, the root document wins
+([CLAUDE.md](../CLAUDE.md), [Decisions.md](../Decisions.md), [ProjectState.md](../ProjectState.md),
+[Backlog.md](../Backlog.md)).
+
+## Rules
+
+- **One note per piece of work**, named `YYYY-MM-DD-topic.md`, in the folder that fits.
+- **A note is a record.** Once written it isn't edited. If it turns out wrong, write a newer note
+  that says so.
+- **A note is not a task list.** Work goes into `Backlog.md`, decisions into `Decisions.md`, run
+  numbers into `Experiments.md`. A note may be linked from those as the reasoning.
+- **Keep it short:** findings, evidence, sources, what was not checked. No copied command output,
+  no prompt or handoff files.
+- Read a note only when a task points at it.
+
+## Index
+
+### research/
+
+| Note | What it is |
+| --- | --- |
+| [2026-11-29-repo-structure.md](research/2026-11-29-repo-structure.md) | Why the repo is organized this way: the ChessMayhem convention, official Claude Code/AGENTS.md/Kiro guidance, and the two-person additions |
+| [2026-11-29-free-gpu-options.md](research/2026-11-29-free-gpu-options.md) | Kaggle T4 x2 vs Colab vs Modal for the heavy tier; TPUs don't fit; P100 unsupported by the cu128 build |
+
+### audits/
+
+| Note | What it is |
+| --- | --- |
+| [2026-07-26-initial-frontend-audit.md](audits/2026-07-26-initial-frontend-audit.md) | The July audit of the UI prototype (accessibility, state, dependencies) |
+
+### experiments/
+
+Write-ups for runs in [Experiments.md](../Experiments.md) that need more than a table row. Empty so far.
+
+### archive/
+
+| Folder | What it is |
+| --- | --- |
+| [2026-07-26-knowledge-base/](archive/2026-07-26-knowledge-base/) | The original `agentsKnowledgeContextBase/`: the full 489-line `AboutProject.md`, `ImplementationPlan.md` (UI-001…014 and the first ENG plan), `Catalog.md`, audit template, and the initial UI build prompt. Frozen; links inside assume the old location |

@@ -1,6 +1,21 @@
-# Route DJ engine architecture decisions
+# Decisions — Route DJ
 
-Decisions from the 2026-11-26 architecture grilling session. Each entry records the decision, the reason, and what it rules out. Change an entry only by adding a dated amendment beneath it.
+The single record of what has been decided and by whom. If a question about what *should* happen
+is not answered here, it is not decided: ask the person who owns that area (see Roles in
+[CLAUDE.md](CLAUDE.md)), then write the answer here. Agents never make a product or architecture
+decision by reading what the code happens to do.
+
+Three parts: **architecture decisions** (D1–D12, from the 2026-11-26 grilling session), the
+**register** (every later dated decision), and **open questions**.
+
+**Rules.** Never rewrite an entry. To change one, add a dated **Amendment** beneath it, or a
+register row that supersedes it. Every entry names who decided it.
+
+---
+
+# Architecture decisions (D1–D12)
+
+Decided by the owner on 2026-11-26, in an architecture interview with Claude (Opus 5.5).
 
 ## Context at decision time
 
@@ -62,6 +77,7 @@ Caption parsing + stem-based, tempo-invariant matching (beat-synced chroma/MFCC,
 
 - MVP set = Bar/Club Party (both lists) ∪ Night Drive ∪ reel-referenced songs. The heavy tier runs on this set first.
 - The light tier runs on all tracks. Tracks outside the MVP set still appear but are limited to `echo_out`/`cut` and labeled "basic transition only".
+- **Amendment (2026-11-26):** The measured MVP set is **1,428 unique tracks / 4.8 GB** (the ~900 estimate under-counted). 1,426 have audio; 2 failed to download. Stems at ~124 kbps Opus are ~7.4 MB per track, so ~10.5 GB of results come back. Narrowing the set (e.g. dropping `Bar_Club_Party_Candidates` in favor of the filtered list) remains an option if disk or GPU time is short.
 - **OPM is a deliberate phase-2 genre**. Rubato/live tempo, Tagalog lyric ASR quality, and the karaoke listening context may need different moves.
 
 ## D9 — Engine runtime: WSL2 + uv + Python 3.11, in this repo
@@ -89,9 +105,36 @@ Caption parsing + stem-based, tempo-invariant matching (beat-synced chroma/MFCC,
 
 ## D12 — Build order: tracer bullet first
 
-After M0, build a thin end-to-end slice (one pair → light analysis → `echo_out` plan → render → plays in the existing UI via a minimal API) before the reel benchmark. The benchmark follows immediately and must land before any "clever" move ships. Milestones are in [ImplementationPlan.md](./ImplementationPlan.md).
+After M0, build a thin end-to-end slice (one pair → light analysis → `echo_out` plan → render → plays in the existing UI via a minimal API) before the reel benchmark. The benchmark follows immediately and must land before any "clever" move ships. Milestones are in [Backlog.md](Backlog.md) (the original plan is archived in `notes/archive/2026-07-26-knowledge-base/ImplementationPlan.md`).
 
 ## Standing constraints
 
 - Library and reel audio are copyrighted recordings for **personal use only**. Public playback, streaming, or redistribution of renders, or of models trained on the audio, requires licenses.
 - Audio media (`songs/`, `reels/`, `library/`) is never committed.
+
+---
+
+# Register
+
+Every decision after D1–D12, newest last. "Owner" is the repository owner (`Zuraxy`); "collaborator" is the friend who runs the GPU work.
+
+| Date | Decision | Decided by | Affects |
+| --- | --- | --- | --- |
+| 2026-11-26 | Agents never create commits, push, merge or rebase. Humans make every commit. Enforced by the `.claude/hooks/block-git-writes.sh` hook | Owner | Everyone |
+| 2026-11-26 | Heavy tier runs first on the collaborator's RTX 4060 laptop; cloud GPU is the fallback (D2 amendment) | Owner | ENG-010 |
+| 2026-11-26 | Stems stored as 2-stem (vocals + instrumental) Ogg Opus at ~124 kbps (`opus_level` 0.78), about 7.4 MB per track | Agent (Claude Opus 5.5), within D2 | Data.md |
+| 2026-11-26 | MVP set measured at 1,428 unique tracks (D8 amendment) | Measured | Data.md |
+| 2026-11-29 | Repository follows the ChessMayhem convention: the repository is the memory, with root files `CLAUDE.md`, `AboutProjectContext.md`, `ProjectState.md`, `CHANGELOG.md`, `Backlog.md`, `Decisions.md`, `Experiments.md`, `Data.md`, and `notes/`. Replaces `agentsKnowledgeContextBase/` | Owner | All docs |
+| 2026-11-29 | The Next.js app lives in `web/`; the Python engine in `engine/`. Each has its own `CLAUDE.md` | Owner | Layout |
+| 2026-11-29 | Both people use Claude Code. `AGENTS.md` is only a pointer to `CLAUDE.md` | Owner | Agents |
+| 2026-11-29 | Roles: the owner decides product, architecture and anything user-facing. The collaborator decides how GPU and training runs are executed (hardware, batch sizes, model variants within D2/D4), records each choice here, and asks the owner about anything else | Owner | Everyone |
+
+# Open questions
+
+| ID | Question | Options | Owner of the answer |
+| --- | --- | --- | --- |
+| Q1 | Replace `songs/manifest.csv` with `songs/manifest.rebuilt.csv` (all 2,686 paths exist on disk; every other field matches)? | Replace / keep both (the engine works with either) | Owner |
+| Q2 | Add Kaggle (free T4 x2) as a second heavy-tier worker? Needs `--shard` and a notebook runner, and uploading audio to a private Kaggle dataset, which is a terms-of-service gray area | Yes / friend's laptop only | Owner |
+| Q3 | Demucs model for the full run: `htdemucs_ft` (best, ~4× slower) or `htdemucs` | Decide from the GPU benchmark (Experiments.md) | Collaborator |
+| Q4 | Narrow the MVP set if disk or GPU time is short (e.g. drop `Bar_Club_Party_Candidates` in favor of the filtered list)? | Keep 1,428 / narrow | Owner |
+| Q5 | The collaborator's GitHub handle, for `.github/CODEOWNERS` (`engine/`, `Experiments.md`) | — | Owner |

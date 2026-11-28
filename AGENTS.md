@@ -1,11 +1,13 @@
-# Route DJ agent instructions
+# AGENTS.md — Route DJ
 
-1. Read `agentsKnowledgeContextBase/!Catalog.md` first.
-2. Then read `agentsKnowledgeContextBase/AboutProject.md`.
-3. Then read `agentsKnowledgeContextBase/ProjectState.md`.
-4. Read `agentsKnowledgeContextBase/ImplementationPlan.md` before architectural or implementation changes.
-5. Update `ProjectState.md` and `Changelog.md` after meaningful changes.
-6. Place formal reviews in `agentsKnowledgeContextBase/Audits/`.
-7. Preserve the boundary between UI, Route DJ application state, the `MusicEngine` contract, and engine implementations.
-8. Do not implement backend, catalog, authentication, persistence, recommendation, or audio features unless explicitly planned.
-9. Before declaring work complete, run `npm run lint`, `npm run typecheck`, `npm run test`, and `npm run build`.
+**Read [CLAUDE.md](CLAUDE.md).** It is the single working agreement for every agent in this
+repository, whichever model or vendor. This file exists only so tools that look for `AGENTS.md`
+find their way there. Do not add instructions here.
+
+In short:
+
+- The repository is the memory. Read `CLAUDE.md`, then `ProjectState.md`, then the item you are
+  taking from `Backlog.md`. Before you finish, update the backlog, `CHANGELOG.md` and any memory
+  file whose facts changed.
+- Decisions are made by people and recorded in `Decisions.md`. Never infer one from the code.
+- Never commit, push, merge or rebase; the humans make every commit.
