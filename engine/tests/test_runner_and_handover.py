@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from rdj.analyzers.base import Analyzer, TrackContext
 from rdj.handover import export_handover, merge_library
 from rdj.ingest import ingest, select_tracks
@@ -105,6 +107,101 @@ def test_handover_then_merge_round_trip(songs, tmp_path):
         ctx = TrackContext(main_lib.load_track(t["track_id"]), main_lib, songs.songs_root)
         assert main_lib.is_fresh(ctx.track_id, FakeStems().stamp(ctx))
     assert merge_library(friend.library_root, main_lib).already_current == 2
+
+
+def _friend_with_results(songs, tmp_path, change_b_audio=False):
+    from rdj.config import Paths
+
+    handover = tmp_path / "handover"
+    export_handover(songs, handover, "mvp")
+    if change_b_audio:
+        (handover / "Night_Drive_Candidates" / "B.mp3").write_bytes(b"different bytes")
+    friend = Paths(songs_root=handover, library_root=tmp_path / "friend-library")
+    flib, ftracks, flog = _setup(friend)
+    run_pass(FakeStems(), ftracks, flib, friend.songs_root, "cpu", flog, echo=_quiet)
+    ingest(songs)
+    return friend, flib, ftracks, Library(songs.library_root)
+
+
+def _write_overrides(lib, track_id, data):
+    path = lib.track_dir(track_id) / "overrides.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def test_merge_carries_overrides_to_a_machine_without_them(songs, tmp_path):
+    # The collaborator's lyrics corrections must reach the owner, or the owner's next run
+    # would treat the corrected results as stale and redo them with auto-detection.
+    friend, flib, ftracks, main_lib = _friend_with_results(songs, tmp_path)
+    tid = ftracks[0]["track_id"]
+    _write_overrides(flib, tid, {"lyrics_language": "en", "lyrics_note": "was nn"})
+    m = merge_library(friend.library_root, main_lib)
+    assert m.overrides_copied == 1
+    assert main_lib.load_overrides(tid) == {"lyrics_language": "en", "lyrics_note": "was nn"}
+    again = merge_library(friend.library_root, main_lib)
+    assert (again.overrides_copied, again.overrides_same, again.overrides_kept_yours) == (0, 1, 0)
+
+
+def test_merge_never_overwrites_existing_overrides(songs, tmp_path):
+    friend, flib, ftracks, main_lib = _friend_with_results(songs, tmp_path)
+    tid = ftracks[0]["track_id"]
+    _write_overrides(flib, tid, {"lyrics_language": "en"})
+    mine = _write_overrides(main_lib, tid, {"bpm": 128})
+    before = mine.read_bytes()
+    m = merge_library(friend.library_root, main_lib)
+    assert (m.overrides_copied, m.overrides_kept_yours) == (0, 1)
+    assert mine.read_bytes() == before
+    assert any("overrides.json" in d and tid in d for d in m.details)
+
+
+def test_merge_skips_overrides_for_different_audio(songs, tmp_path):
+    friend, flib, ftracks, main_lib = _friend_with_results(songs, tmp_path, change_b_audio=True)
+    b = next(t for t in ftracks if t["title"] == "Song B")["track_id"]
+    _write_overrides(flib, b, {"bpm": 90})
+    m = merge_library(friend.library_root, main_lib)
+    assert (m.overrides_copied, m.overrides_other_audio) == (0, 1)
+    assert main_lib.load_overrides(b) == {}
+
+
+def test_merge_dry_run_writes_no_overrides(songs, tmp_path):
+    friend, flib, ftracks, main_lib = _friend_with_results(songs, tmp_path)
+    tid = ftracks[0]["track_id"]
+    _write_overrides(flib, tid, {"instrumental": True})
+    m = merge_library(friend.library_root, main_lib, dry_run=True)
+    assert m.overrides_copied == 1  # would copy
+    assert main_lib.load_overrides(tid) == {}
+
+
+def _write_reference(lib, track_id, plain):
+    path = lib.reference_lyrics_path(track_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"found": True, "id": 1, "plainLyrics": plain}), encoding="utf-8")
+    return path
+
+
+def test_merge_carries_reference_lyrics_where_missing(songs, tmp_path):
+    # Lyrics stamps include the reference (Q7 b), so without it the owner's machine would treat
+    # the merged lyrics as stale and redo them from Whisper alone.
+    friend, flib, ftracks, main_lib = _friend_with_results(songs, tmp_path)
+    a, b = ftracks[0]["track_id"], ftracks[1]["track_id"]
+    _write_reference(flib, a, "la la")
+    _write_reference(flib, b, "theirs")
+    mine = _write_reference(main_lib, b, "mine")
+    m = merge_library(friend.library_root, main_lib)
+    assert (m.references_copied, m.references_kept_yours) == (1, 1)
+    assert main_lib.load_reference_lyrics(a)["plainLyrics"] == "la la"
+    assert json.loads(mine.read_text(encoding="utf-8"))["plainLyrics"] == "mine"
+    again = merge_library(friend.library_root, main_lib)
+    assert (again.references_copied, again.references_same) == (0, 1)
+
+
+def test_merge_dry_run_writes_no_reference_lyrics(songs, tmp_path):
+    friend, flib, ftracks, main_lib = _friend_with_results(songs, tmp_path)
+    tid = ftracks[0]["track_id"]
+    _write_reference(flib, tid, "la la")
+    m = merge_library(friend.library_root, main_lib, dry_run=True)
+    assert m.references_copied == 1
+    assert main_lib.load_reference_lyrics(tid) is None
 
 
 def test_merge_rejects_results_for_different_audio(songs, tmp_path):

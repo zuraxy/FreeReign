@@ -54,6 +54,10 @@ bash engine/scripts/setup-wsl.sh
 
 It ends with `rdj doctor`, which should show the GPU and no `FAIL` lines.
 
+The script installs `uv` into `~/.local/bin`, but your open terminal doesn't know about it yet.
+Run `source ~/.local/bin/env`, or close and reopen Ubuntu, before the next step. Otherwise you
+get `uv: command not found`.
+
 ### 4. Run
 
 ```bash
@@ -71,6 +75,21 @@ uv run rdj analyze                # the full run (overnight)
 - A failing track is logged and skipped. Logs are in `~/freereign/library/_runs/`.
 - First run downloads the models (~3 GB) into `~/.cache`.
 
+**For the overnight run, start it under the watchdog.** On 29 Nov a Windows NVIDIA driver reset
+froze a run with no error: the GPU sat at 0% while the process waited forever. The watchdog
+restarts the run when no track finishes for 10 minutes, when 5 tracks fail in a row, or when it
+crashes. Finished tracks are kept. Launch it from **Windows PowerShell**, so it can also reset WSL
+if the GPU connection is lost:
+
+```powershell
+for ($i = 0; $i -lt 3; $i++) { wsl -d Ubuntu -- bash -lc "python3 ~/freereign/engine/scripts/heavy_watchdog.py"; if ($LASTEXITCODE -ne 75) { break }; wsl --shutdown; Start-Sleep 20 }
+```
+
+Or, inside Ubuntu, `python3 ~/freereign/engine/scripts/heavy_watchdog.py`. That restarts the run,
+but if the GPU is lost it stops and asks you to run `wsl --shutdown`. Pass `rdj analyze` options
+after `--`, e.g. `... heavy_watchdog.py -- --demucs-model htdemucs`. Keep the window open, since
+closing it stops the run.
+
 Close games and browsers during the run (16 GB of RAM is tight). If you see "CUDA out of memory"
 during lyrics, rerun with `uv run rdj analyze --batch-size 4`.
 
@@ -86,6 +105,8 @@ since changing it later re-runs every track.
 | `CUDA out of memory` | `uv run rdj analyze --batch-size 4` (lyrics), or close other GPU apps |
 | `Unable to load libcudnn...` | `uv sync --extra heavy --extra cu128` again, then rerun. Send `library/_runs/` logs if it persists |
 | `nvidia-smi` not found in Ubuntu | Update the Windows NVIDIA driver, then `wsl --shutdown` |
+| `uv: command not found` right after setup | `source ~/.local/bin/env`, or reopen Ubuntu |
+| No new track for many minutes, GPU at 0%, Python busy on the CPU | The Windows GPU driver reset (Event Viewer: `nvlddmkm` event 153). Kill the run (`kill -9 <pid>`), run `wsl --shutdown` in PowerShell, and start again, or let the watchdog do it |
 
 ### 5. Send the results back
 

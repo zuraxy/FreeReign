@@ -36,6 +36,8 @@ separate library root, never the shared one.
 3. **Writes are atomic** (temp + rename), artifacts first and JSON last, so an interrupted run
    never looks complete.
 4. **`overrides.json` is never written by the engine** and always wins over computed values.
+   The one exception is transport: `rdj merge` copies another machine's file to a track that has
+   none. It never edits or overwrites an existing one, and reports a differing one instead.
 5. **Merge accepts a result only if its `source_hash` equals the local track's sha256.**
 6. **One model on the GPU at a time**: the runner does one analyzer pass over all tracks, then
    tears down before the next.
@@ -58,10 +60,16 @@ src/rdj/manifest.py     manifest → unique tracks; SourceResolver (ID3 WOAS fal
 src/rdj/ingest.py       track.json records, hash cache, select_tracks
 src/rdj/store.py        Library layout, atomic writes, Stamp, freshness
 src/rdj/runner.py       resumable passes, run logs, benchmark sampling
-src/rdj/analyzers/      base, stems (Demucs), lyrics (WhisperX on the vocal stem)
+src/rdj/analyzers/      base, stems (Demucs), lyrics (WhisperX on the vocal stem; official text
+                        from a cached reference when it fits, Q7 b)
+src/rdj/lyrics_text.py  pure text helpers: normalize, word alignment/WER, reference gate, line windows
 src/rdj/audio.py        soundfile/soxr I/O, Opus writer (no ffmpeg needed)
 src/rdj/handover.py     export to another machine, sha256-guarded merge
 src/rdj/doctor.py       setup checks;  device.py: CUDA helpers
 scripts/setup-wsl.sh    one-time setup on a GPU machine
+scripts/heavy_watchdog.py  stdlib-only supervisor for long `rdj analyze` runs: restarts on a stall,
+                        a failure streak or a crash; exit 75 = reset WSL (ENG-018)
+scripts/language_survey.py  read-only per-window language survey for Q6 (E6)
+scripts/lyrics_reference.py read-only WER against LRCLIB lyrics for Q7; `--offline` = cache only
 tests/                  pytest; fake analyzers, no audio or GPU needed
 ```
