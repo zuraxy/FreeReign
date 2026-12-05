@@ -1,6 +1,6 @@
 # Project state — Route DJ
 
-What is implemented and where it runs. **Last updated: 2026-11-29.** History is in
+What is implemented and where it runs. **Last updated: 2026-12-06.** History is in
 [CHANGELOG.md](CHANGELOG.md); open work in [Backlog.md](Backlog.md); data locations in
 [Data.md](Data.md); run results in [Experiments.md](Experiments.md). Update this file whenever a
 feature lands, a gate count changes or a run finishes.
@@ -9,10 +9,10 @@ feature lands, a gate count changes or a run finishes.
 
 | | |
 | --- | --- |
-| Phase | Engine phase. The UI prototype is done (mock data); the engine's heavy tier is built and waiting for its first GPU run |
-| Code | `main` at `357863b` ("planning phase done"). **Uncommitted:** `engine/`, the move of the UI into `web/`, the repository restructure (29 Nov) |
-| Next | Collaborator: GPU benchmark, then full heavy run (ENG-010). Owner side: light tier (ENG-004), then the M1 tracer bullet |
-| Quality | `web`: `npm run verify` green (29 Nov; 15 tests). `engine`: 11 tests, ruff clean (26 Nov). **Engine not yet run on an NVIDIA GPU** |
+| Phase | Engine phase. The UI prototype is done (mock data). **The heavy tier has run on the full MVP set** (1 Dec): stems and lyrics for all 1,428 tracks, in the collaborator's WSL library; not yet merged to the owner (ENG-010d). **Lyrics finalized (6 Dec):** official text on 1,379 of 1,419 tracks with a reference (E12) |
+| Code | `main` at `00059c3` (restructure, `web/` + `engine/` split, committed and pushed). Uncommitted on the collaborator laptop (6 Dec): the watchdog, language survey, lyrics overrides, official lyrics (Q7) and merge changes, with their tests and docs; to be committed on a `collab/` branch |
+| Next | **Owner's timeline (6 Dec, Register):** lyrics finalized this weekend (met 6 Dec) → **Mon 7 Dec:** evaluation metric from the reels, training started → **Wed 9 Dec:** MVP engine → **Fri 11 Dec:** after 3 days of training, `wordplay_cut` or `blend` working → **weekend 12–13 Dec:** a pairwise A/B page for transitions, like scrandle.com (WEB-8). Not started yet: light tier (ENG-004), plan schema (ENG-005), renderer (ENG-006), reel identification and recipes (ENG-008/009) |
+| Quality | `web`: `npm run verify` green (29 Nov; 15 tests). `engine`: 81 tests, ruff clean (6 Dec, run in WSL). **GPU benchmark passed** on the RTX 4060 (29 Nov, E3); **full run complete** (1 Dec, E4/E5) |
 
 ## Architecture
 
@@ -41,6 +41,7 @@ Decisions behind it: [Decisions.md](Decisions.md) D1–D12.
   - Each result is stamped, a failing track doesn't stop the batch, runs are logged, and `--benchmark` projects the total time.
 - **`handover` / `merge`:** move audio to the GPU machine and bring results back, with a sha256 check.
 - **`doctor`, `status`.** Plus `engine/scripts/setup-wsl.sh` and a GPU-machine guide in `engine/README.md`.
+- **`scripts/heavy_watchdog.py`** (29 Nov): supervises a long `rdj analyze` run. It restarts the run on a stall (10 min), a failure streak (5) or a crash, pins `--device cuda`, and exits 75 when WSL needs `wsl --shutdown`. A PowerShell one-liner in the README handles that reset.
 
 ## Not started
 
@@ -54,7 +55,10 @@ Decisions behind it: [Decisions.md](Decisions.md) D1–D12.
   - The overlay doesn't fully trap focus.
   - Next.js pulls in vulnerable transitive PostCSS and Sharp releases, with no non-breaking fix available.
 - **Engine:**
-  - The lyrics alignment model is English-centric. Tagalog falls back to segment-level timing, which is why OPM is phase 2.
+  - Lyrics alignment was believed to be English-centric, with Tagalog falling back to segment-level timing (a reason OPM is phase 2, D8). **Correction (1 Dec):** WhisperX 3.8.6 does word-align Tagalog: all 20 tracks detected as `tl` in E4 are `aligned: true`. Timing quality is unchecked.
+  - Language is detected once per song from the first 30 s and applies to the whole song. Mixed-language songs and mid-song switches aren't handled, and ~46 MVP tracks got a wrong language (ENG-020). Near-instrumental tracks get invented lyrics (ENG-021).
+  - **Word accuracy (E8, 2 Dec, 50 songs vs LRCLIB):** median word error rate 0.30, so about 70% of words right on a typical song. Mostly missed lines and wrong words; timing is fine (E7). Fix proposed in Q7 (b).
+  - **Official lyrics (Q7 b, E9, 2 Dec):** where a cached LRCLIB reference fits, the lyrics pass keeps the official words, timed on the audio. **Rolled out (E10/E11, 3 Dec): official text on 1,260 of 1,428 tracks (88%)**; Whisper's words on 164 (131 turned down by the score check, 24 other versions, 4 too few words, 5 with no reference); 4 instrumental. Whisper alone got a median WER of 0.24. The score check looks too strict on the hardest songs (ENG-024). **Update (6 Dec, E12):** after a listen the limit went to 0.2; **official text is now on 1,379 of 1,419 tracks with a reference (97%)**, and the word error rate over all words fell from 0.274 (Whisper only) to 0.017, counting official text as correct. Whisper's words remain on 40 (24 other versions, 12 score, 4 too few words) plus 5 with no reference.
   - Music-video rips (453 unique tracks) can have extra intros and outros.
   - 2 MVP tracks have no audio (failed downloads).
 - **Data:** `songs/manifest.csv` lists un-sanitized names for ~8% of rows. Ingest copes; a corrected `songs/manifest.rebuilt.csv` exists (open question Q1).

@@ -91,6 +91,15 @@ def cmd_merge(args) -> int:
         f"imported {r.imported} | already current {r.already_current} | "
         f"unknown tracks {r.unknown_track} | audio mismatch {r.hash_mismatch}"
     )
+    print(
+        f"overrides.json: copied {r.overrides_copied} | same {r.overrides_same} | "
+        f"yours differ, kept yours {r.overrides_kept_yours} | "
+        f"different audio, skipped {r.overrides_other_audio}"
+    )
+    print(
+        f"reference lyrics: copied {r.references_copied} | same {r.references_same} | "
+        f"yours differ, kept yours {r.references_kept_yours}"
+    )
     for d in r.details[:20]:
         print(f"  {d}")
     return 0
