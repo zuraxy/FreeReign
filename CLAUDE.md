@@ -21,7 +21,7 @@ Never rely on chat history or an agent's own memory for project facts.
 | [ProjectState.md](ProjectState.md) | What works today, on which machine, gate results | A feature lands, a count changes, a run finishes |
 | [CHANGELOG.md](CHANGELOG.md) | What was done, by date. **Append-only**, newest first | You finish a piece of work |
 | [Backlog.md](Backlog.md) | All open work, in order, with tier, owner and who claimed it | You start, finish or discover work |
-| [Decisions.md](Decisions.md) | D1–D12 architecture, dated register, open questions | Someone with the right role decides something |
+| [Decisions.md](Decisions.md) | D1–D13 architecture, dated register, open questions | Someone with the right role decides something |
 | [Experiments.md](Experiments.md) | Every benchmark, analysis or training run and its numbers | You run anything you would quote later |
 | [Data.md](Data.md) | What data exists, where each copy lives, size, how it was made | Data is created, moved, regenerated or deleted |
 | [notes/](notes/README.md) | Research, audits, experiment write-ups, archive | You do a study or an audit |
@@ -47,9 +47,10 @@ same turn. A decision that exists only in a conversation is lost.
 
 - **Owner** (`Zuraxy`): product, architecture, UI, anything user-facing, scope, and data rights.
   Makes the final call on every open question in `Decisions.md`.
-- **Collaborator** (the friend with the RTX 4060): GPU and training execution. Decides
-  hardware, batch sizes and model variants *within* D2/D4, and records each choice in
-  `Decisions.md`. Anything else goes to the owner as an open question.
+- **Collaborator** (the friend whose laptop runs everything): all of the project's processing
+  runs on their laptop, one job at a time (owner, 14 Dec 2026), and they work the backlog in its
+  work order. Decides hardware, batch sizes and model variants *within* D2/D4, and records each
+  choice in `Decisions.md`. Anything else goes to the owner as an open question.
 - **Agents** do the engineering. They never choose a product or architecture question; they
   write it into `Decisions.md` → Open questions with options and a recommendation, then ask.
 
@@ -116,8 +117,8 @@ work from Windows PowerShell.
 - **Earlier `CHANGELOG.md` entries, existing notes, `Decisions.md` entries.** Records: add a new
   entry or an amendment instead.
 - **`notes/archive/`.** Frozen history of the July 2026 knowledge base.
-- **`songs/manifest.csv`, `reels/collection.json`.** Source inventories produced by earlier
-  exports; regenerate them with the scripts named in `Data.md`, never by hand.
+- **`songs/manifest.csv`, `reels/collection.json`, `reels/metadata.csv`.** Source inventories
+  produced by earlier exports; regenerate them with the scripts named in `Data.md`, never by hand.
 - **`library/**` analysis JSON and stems.** Produced by `rdj analyze`; see the stamp rule above.
 
 ## Layout
@@ -127,7 +128,7 @@ web/       Next.js 16 UI (compass, route strip, player), MockMusicEngine    → 
 engine/    Python 3.11 `rdj` CLI: ingest, store, analyzers, handover/merge  → engine/CLAUDE.md
 notes/     research/, audits/, experiments/, archive/ (non-authoritative)   → notes/README.md
 songs/     local music library + manifest.csv        (gitignored, see Data.md)
-reels/     reference Instagram DJ reels              (gitignored, see Data.md)
+reels/     reference Instagram DJ reels              (gitignored except 2 inventories, see Data.md)
 library/   engine analysis store                     (gitignored, see Data.md)
 .claude/   shared settings, hooks, launch config     (settings.local.json is personal)
 ```

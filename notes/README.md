@@ -24,6 +24,9 @@ read, never authoritative. If a note and a root document disagree, the root docu
 | --- | --- |
 | [2026-11-29-repo-structure.md](research/2026-11-29-repo-structure.md) | Why the repo is organized this way: the ChessMayhem convention, official Claude Code/AGENTS.md/Kiro guidance, and the two-person additions |
 | [2026-11-29-free-gpu-options.md](research/2026-11-29-free-gpu-options.md) | Kaggle T4 x2 vs Colab vs Modal for the heavy tier; TPUs don't fit; P100 unsupported by the cu128 build |
+| [2026-12-14-reel-benchmark-plan.md](research/2026-12-14-reel-benchmark-plan.md) | The collaborator's plan for the reel benchmark: identify the songs in each reel by lyrics (ENG-008), the hit@10 + cut accuracy metric (ENG-009), a first ranker, and the questions that went to the owner |
+| [2026-12-14-arena-and-scrandle.md](research/2026-12-14-arena-and-scrandle.md) | How arena.ai and scrandle.com work, tried on 14 Dec, and the arena designed from them for Route DJ (D13): the vote record, the leaderboard math, the learning loop, pitfalls |
+| [2026-12-14-owner-pickup.md](research/2026-12-14-owner-pickup.md) | The owner's decisions of 14 Dec, the work order and why it runs in that order, one machine for everything. Written for the collaborator's Claude |
 
 ### audits/
 
@@ -33,7 +36,12 @@ read, never authoritative. If a note and a root document disagree, the root docu
 
 ### experiments/
 
-Write-ups for runs in [Experiments.md](../Experiments.md) that need more than a table row. Empty so far.
+Write-ups for runs in [Experiments.md](../Experiments.md) that need more than a table row.
+
+| Note | What it is |
+| --- | --- |
+| [2026-12-01-language-survey.md](experiments/2026-12-01-language-survey.md) | E6: the lyrics language of each track, window by window, as evidence for Q6 |
+| [2026-12-02-lyrics-reference-pilot.md](experiments/2026-12-02-lyrics-reference-pilot.md) | E8: WhisperX transcripts against LRCLIB lyrics on 50 songs, for Q7 and ENG-023 |
 
 ### archive/
 

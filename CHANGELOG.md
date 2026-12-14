@@ -11,6 +11,19 @@ so their relative links point at the old locations listed in `notes/archive/2026
 
 ---
 
+## 2026-12-14 — Owner pickup: decisions Q2, Q4 and Q8 to Q12, the arena (D13), a work order without dates, one machine (owner (Zuraxy) + Claude Opus 5.5)
+
+- **Why:** the owner stopped the collaborator's work on 14 Dec to make the open decisions, and asked for a benchmark in the style of scrandle.com and arena.ai that feeds the learning. Two corrections followed: all processing runs on the collaborator's laptop with no parallel work, and there is no timeline. The aim is usable output soon, so that listening and feedback can start.
+- **Decided (Decisions.md):**
+  - D13, the arena: blind A/B votes on rendered transitions are the benchmark and the main reward. Amendments to D3 (votes are the main reward, 👍/👎 secondary), D4 (the gate: an arena win rate above 50% with a 95% interval that excludes 50%, and a reel metric that doesn't drop), D7 (lyrics first, then captions, Q9) and D8 (the MVP set is party music, Q4).
+  - Register, 11 rows: the owner takes the decisions back, Q2 (no Kaggle), Q4, Q8 (the learning loop), Q9 (a), Q10 (a), Q11 (no timeline, which supersedes the 6 Dec timeline), Q12 (c), D13, one machine, and the reels inventories in git.
+  - New open question Q13, for the owner: how the owner and invited listeners hear the clips. Recommended: clip packs.
+- **Backlog:** a "Work order" section of 8 steps, which starts with ENG-004 on the party set, reaches the first transitions to listen to at ENG-006, and starts votes at step 5. New rows ENG-026 (battle clips and the vote store), ENG-027 (leaderboard and gate), ENG-028 (bandit) and WEB-9 (idea, a daily game). Re-scoped: ENG-015 (a reward model learned from votes), WEB-8 (Arena v0, now the collaborator's) and ENG-013 (secondary to votes). ENG-008 is paused until step 6. INF-1 is dropped (Q2), ENG-010c is superseded, and ENG-010d and INF-4 wait on Q13. The Owner column names the collaborator along the work order.
+- **Notes:** `notes/research/2026-12-14-arena-and-scrandle.md` describes both sites as tried on 14 Dec and the design for Route DJ: the vote record, the leaderboard math, the learning loop and its pitfalls. `notes/research/2026-12-14-owner-pickup.md` gives the collaborator's Claude what was decided, the work order and why.
+- **Reels inventories:** `.gitignore` now lets `reels/collection.json` and `reels/metadata.csv` through (owner: "add them to the repository"), and the reel media stay ignored. The repository is public, so committing the two files publishes the list of saved reels with their links, creators and captions.
+- **Also:** ProjectState.md (Phase, Code, Next, a Machines row, `reel_identify.py`, the arena under Not started), Data.md (Rights, the songs and reels rows, results staying on the collaborator's laptop), CLAUDE.md (D13 in the memory table, the collaborator runs all processing, the reels inventories), AboutProjectContext.md (the same role change, D13 as the main reward and in the scope, the terms "party set" and "arena"), notes/README.md (the new notes and the two experiment notes indexed), engine/CLAUDE.md (a duplicated line about `reel_identify.py` removed) and `.claude/lessons.md` (new, two lessons from the owner's corrections).
+- **Gates:** not run. Only docs and `.gitignore` changed, no code.
+
 ## 2026-12-14 — Reel identification by lyrics, step 1 of the reel benchmark (ENG-008, in progress) (collaborator + Claude Opus 5.5)
 
 - **Why:** the owner's timeline asks for an evaluation metric from the reels and training started. Step 1 is knowing which library songs each reel uses, and where.

@@ -35,6 +35,9 @@ prepares the transition and explains why it works. Route DJ is **AI-assisted, no
   for audio. The recordings are copyrighted and for personal use only.
 - **Learnable.** The reels are turned into structured "recipes" that serve as the benchmark, and
   the listener's 👍/👎 is the long-term reward. Models output plans, never audio.
+  **Since 14 Dec 2026 (owner, D13):** blind A/B votes on rendered transitions, collected in an
+  arena, are the main benchmark and the main reward. The 👍/👎 is a second signal, and the reels
+  are the cold-start check.
 
 ## Ambition order (D1)
 
@@ -75,8 +78,8 @@ poster, not a DAW.
 ## Scope
 
 In scope, by phase: the compass UI (built, mock data), the engine's analysis (stems and lyrics
-built), planner, renderer, API, reel benchmark, feedback capture, then mashups and a learned
-ranker. OPM is a deliberate phase-2 genre (D8).
+built), planner, renderer, API, the arena (D13), reel benchmark, feedback capture, then mashups
+and a learned ranker. OPM is a deliberate phase-2 genre (D8).
 
 Out of scope unless the owner changes it: a DAW, pro-deck replacement, music production, social
 features, a streaming service, public distribution of audio, renders or trained models.
@@ -85,7 +88,8 @@ features, a streaming service, public distribution of audio, renders or trained 
 
 - **Owner** (`Zuraxy`): product and architecture decisions, the UI, every commit to `main`.
 - **Collaborator**: a friend with an RTX 4060 laptop who runs the GPU analysis and, later,
-  training.
+  training. **Since 14 Dec 2026 (owner):** all of the project's processing runs on that laptop,
+  one job at a time.
 - **AI agents** (Claude Code for both people) do most of the engineering. They do not remember
   between sessions, so **the repository is the memory** (see [CLAUDE.md](CLAUDE.md)).
 
@@ -95,6 +99,8 @@ features, a streaming service, public distribution of audio, renders or trained 
 | --- | --- |
 | Track, song | One unique recording, keyed by its Spotify track ID. A song in several playlists is one track |
 | MVP set | The 1,428 tracks of Bar/Club Party + Night Drive (+ reel songs) that get full analysis (D8) |
+| Party set | The MVP route since 14 Dec 2026 (Q4, D8 amendment): both Bar/Club Party lists and the reel songs. Night Drive stays analyzed but leaves the route |
+| Arena, battle | A page where a listener hears two rendered transitions blind and votes for one. Each pair is a battle. The votes rank the planners and train the reward model (D13) |
 | Light tier / heavy tier | Cheap per-track analysis (beats, key, energy…) vs GPU analysis (stems, lyrics) (D2) |
 | Stems | Separated vocals and instrumental (Demucs), stored as Opus |
 | Stamp | `{analyzer, version, model, source_hash, params}` on every analysis result; decides freshness (D10) |
