@@ -11,6 +11,18 @@ so their relative links point at the old locations listed in `notes/archive/2026
 
 ---
 
+## 2026-12-14 — Reel identification by lyrics, step 1 of the reel benchmark (ENG-008, in progress) (collaborator + Claude Opus 5.5)
+
+- **Why:** the owner's timeline asks for an evaluation metric from the reels and training started. Step 1 is knowing which library songs each reel uses, and where.
+- **New:**
+  - `engine/src/rdj/reel_match.py` (pure) matches a reel's timed words against the library's timed lyrics. Runs of rare 3-word phrases whose times advance together give the song, the position in the reel and the song, and the playback speed.
+  - `engine/scripts/reel_identify.py` (`prepare` / `analyze` / `match`) runs reels through the normal stems + lyrics passes in their own store `library/_reels/` and writes a report with song names and times, never lyric text.
+  - Tests: 7 matcher, 2 script.
+- **Run (E13):** stems 141/141, lyrics 29/141, then stopped on request so the owner can pick up the progress; no identification results yet.
+- **Plan + open questions:** `notes/research/2026-12-14-reel-benchmark-plan.md` covers steps 2 (hit@10 + cut accuracy metric) and 3 (ranker). The owner is asked for the reel captions and what "start training" means. Backlog: ENG-008 claimed, ENG-009 and ENG-015 annotated. Data.md: the WSL reel copy and `library/_reels/`.
+- **Gates (WSL):** `pytest` 90 passed; `ruff check` and `ruff format --check` clean.
+- **Decisions for the owner** (the owner wants to make them before work continues): new open questions Q8 (what "start training" means), Q9 (reel identification by lyrics + captions), Q10 (first reel metric), Q11 (re-plan the timeline), Q12 (where OPM / mixed-language labels live), each with options and a recommendation. Notes on Q2 and Q4 that they're probably moot.
+
 ## 2026-12-06 — Owner's timeline recorded; test text cleaned before commit (collaborator + Claude Opus 5.5)
 
 - **Timeline** (relayed from the owner) recorded in the `Decisions.md` Register and `ProjectState.md` → Next: Mon 7 Dec evaluation metric from reels + training started, Wed 9 Dec MVP engine, Fri 11 Dec wordplay or blend, weekend 12–13 Dec a pairwise A/B page for transitions (new row WEB-8).

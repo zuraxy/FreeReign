@@ -1,6 +1,6 @@
 # Project state — Route DJ
 
-What is implemented and where it runs. **Last updated: 2026-12-06.** History is in
+What is implemented and where it runs. **Last updated: 2026-12-14.** History is in
 [CHANGELOG.md](CHANGELOG.md); open work in [Backlog.md](Backlog.md); data locations in
 [Data.md](Data.md); run results in [Experiments.md](Experiments.md). Update this file whenever a
 feature lands, a gate count changes or a run finishes.
@@ -10,9 +10,9 @@ feature lands, a gate count changes or a run finishes.
 | | |
 | --- | --- |
 | Phase | Engine phase. The UI prototype is done (mock data). **The heavy tier has run on the full MVP set** (1 Dec): stems and lyrics for all 1,428 tracks, in the collaborator's WSL library; not yet merged to the owner (ENG-010d). **Lyrics finalized (6 Dec):** official text on 1,379 of 1,419 tracks with a reference (E12) |
-| Code | `main` at `00059c3` (restructure, `web/` + `engine/` split, committed and pushed). Uncommitted on the collaborator laptop (6 Dec): the watchdog, language survey, lyrics overrides, official lyrics (Q7) and merge changes, with their tests and docs; to be committed on a `collab/` branch |
-| Next | **Owner's timeline (6 Dec, Register):** lyrics finalized this weekend (met 6 Dec) → **Mon 7 Dec:** evaluation metric from the reels, training started → **Wed 9 Dec:** MVP engine → **Fri 11 Dec:** after 3 days of training, `wordplay_cut` or `blend` working → **weekend 12–13 Dec:** a pairwise A/B page for transitions, like scrandle.com (WEB-8). Not started yet: light tier (ENG-004), plan schema (ENG-005), renderer (ENG-006), reel identification and recipes (ENG-008/009) |
-| Quality | `web`: `npm run verify` green (29 Nov; 15 tests). `engine`: 81 tests, ruff clean (6 Dec, run in WSL). **GPU benchmark passed** on the RTX 4060 (29 Nov, E3); **full run complete** (1 Dec, E4/E5) |
+| Code | `main` at `00059c3` (restructure, `web/` + `engine/` split, committed and pushed). Committed 6 Dec as `b155159` on `collab/official-lyrics` (pushed, pull request to `main` open): the watchdog, language survey, lyrics overrides, official lyrics (Q7) and merge changes, with their tests and docs. The collaborator's WSL clone is on that branch, and `rdj status` there shows stems and lyrics 1,428/1,428 fresh |
+| Next | **Owner's timeline (6 Dec, Register):** lyrics finalized this weekend (met 6 Dec) → **Mon 7 Dec:** evaluation metric from the reels, training started → **Wed 9 Dec:** MVP engine → **Fri 11 Dec:** after 3 days of training, `wordplay_cut` or `blend` working → **weekend 12–13 Dec:** a pairwise A/B page for transitions, like scrandle.com (WEB-8). Not started yet: light tier (ENG-004), plan schema (ENG-005), renderer (ENG-006), recipes (ENG-009). **Status 14 Dec (behind the timeline):** reel identification by lyrics (ENG-008) is built and half-run (stems 141/141, lyrics 29/141, E13); the metric (ENG-009) and the ranker (ENG-015) are planned in `notes/research/2026-12-14-reel-benchmark-plan.md`, which also lists two questions for the owner (reel captions; what "start training" means) |
+| Quality | `web`: `npm run verify` green (29 Nov; 15 tests). `engine`: 90 tests, ruff clean (14 Dec, run in WSL). **GPU benchmark passed** on the RTX 4060 (29 Nov, E3); **full run complete** (1 Dec, E4/E5) |
 
 ## Architecture
 

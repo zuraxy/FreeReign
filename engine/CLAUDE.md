@@ -71,5 +71,9 @@ scripts/heavy_watchdog.py  stdlib-only supervisor for long `rdj analyze` runs: r
                         a failure streak or a crash; exit 75 = reset WSL (ENG-018)
 scripts/language_survey.py  read-only per-window language survey for Q6 (E6)
 scripts/lyrics_reference.py read-only WER against LRCLIB lyrics for Q7; `--offline` = cache only
+scripts/reel_identify.py   reels as tracks in `<library>/_reels/`: prepare, analyze (stems + lyrics),
+                        match (songs per reel → `_reels/_reports/reel-matches-<date>.*`)
+scripts/reel_identify.py   reels as tracks in `<library>/_reels/`: prepare, analyze (stems + lyrics),
+                        match (songs per reel → `_reels/_reports/reel-matches-<date>.*`)
 tests/                  pytest; fake analyzers, no audio or GPU needed
 ```
