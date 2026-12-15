@@ -11,6 +11,75 @@ so their relative links point at the old locations listed in `notes/archive/2026
 
 ---
 
+## 2026-12-15 — A write-up of the engine for whoever picks it up next (collaborator + Claude Opus 5.5)
+
+- **Why:** the collaborator asked for the work so far, in full detail, with future directions from the owner's guidance ("not making it the absolute instruction"), so another AI can carry on.
+- **Added:** `notes/research/2026-12-15-engine-state-and-directions.md`: everything built on 14–15 Dec (light tier, `rule-1`, renderer, API, arena engine side, reel identification, `rule-2` and its moves, style embeddings, the critic, the reel benchmark, the tuning and the listening set), the numbers across runs, known problems and what is unverified, and directions quoted from the owner with options under each. Linked from `notes/README.md` and ProjectState.
+- **Gates:** unchanged (docs only).
+
+## 2026-12-15 — The engine checks itself: planner `rule-2`, new moves, style embeddings, a critic and the reel benchmark (ENG-030, ENG-034, ENG-004b, ENG-033, ENG-035, ENG-009) (collaborator + Claude Opus 5.5)
+
+- **Why:** the owner's amended work order (engine first; Q15 b, Q16 b; ENG-004b approved; "treat us as closed beta test") and the collaborator's "let's make it so that the engine is too good that you don't need me checking every mistake you make".
+- **Planner `rule-2`** (`engine/src/rdj/rule2.py`, now the default; `rdj plan|mix --planner rule-1` keeps the baseline): scores what plays on both sides (drums and bass at B's entry, vocal handoffs, quiet exits, energy holes, half-time folds, tempo gaps, level and loudness jumps) as faults that multiply the score; vibe from style embeddings; a timing term that leaves A by its middle. Moves of Q15 (b): `blend` with a bass swap, `filter_fade`, `drop_mix`, `wash_out`, `brake`, plus `cut` and `echo_out`.
+- **Renderer** (`render.py`): gain curves, low-band EQ (scipy crossover, added to the `render` extra), low-pass, reverb, brake, B starting under A, back-to-back stretches.
+- **Style** (`analyzers/style.py`, new `style` extra with onnxruntime, `--tier style`): Discogs-EffNet as ONNX; ran on all 1,111 party tracks (E20). Model files downloaded to `~/.cache/rdj/models/` (21 MB, CC BY-NC-SA, not committed).
+- **Critic** (`critic.py`, version 3) and `scripts/transition_eval.py`: rendered transitions judged for silence, level dips/jumps, bass dropout, beat breaks, trainwrecks, clipping. **Reel benchmark** (`scripts/reel_metric.py`): 39 of 81 reel transitions trusted by their own evidence; B's rank and the cut error.
+- **Results (E21, E22):** on 40 songs `rule-2` 0.894 on the critic (74% clean) vs `rule-1` 0.869 (69%); B starts at its bar 0 in 28% vs 80%; no half-time folds vs 7. Exits within 8 bars of the reels' 42% (11% before tuning). Song choice on reels stays weak for both (B's median rank ~80–90 of 1,109).
+- **Closed-beta listening set:** `scripts/listening_set.py` → 16 full previews in `library/_listening/20261215/` (12 engine picks that passed the critic, 4 move showcases), with `list.csv`.
+- **Gates:** engine 243 passed, ruff check and format clean (WSL). `web` not touched. `uv.lock` relocked (onnxruntime 1.32.0).
+- **Docs:** Backlog (ENG-004b/009/030/033/034/035 statuses; new ENG-037–039), Decisions (Register: `rule-2`, the critic, embeddings, reel trust; all agent choices for the owner to confirm), Experiments E20–E22, Data, ProjectState, `engine/CLAUDE.md`, `engine/README.md`.
+
+## 2026-12-15 — The owner picks Arena v0's design; the first listening check (collaborator + Claude Opus 5.5)
+
+- **Why:** the owner's answers (relayed by the collaborator) and the collaborator's notes from listening to 14 of the rendered transitions.
+- **Decided (owner):** Q14 answered: design A (side by side) now, C (phone game card) later; battles compare one pair of songs with different transitions, as ENG-026 already does. Ideas recorded as rows: WEB-8b, WEB-11 (favorite a transition), ENG-032 (song popularity).
+- **Listening check (E19):** the notes matched against plan scores and per-bar levels. Main finding: the planner matched tempo and loudness but not what is playing: B nearly always entered at its intro (12 of 14), often without drums, A ended mid-vocal, exits sat in A's quiet outro, and half-time pairs counted as matched. Evidence added to ENG-030 and ENG-004b.
+- **New open questions:** Q15 (which moves come next: blends with bass swaps, filter fades, drop mixes, wash-outs, brakes) and Q16 (fix the planner's scoring before arena votes start), each with options and a recommendation.
+- **Docs:** Decisions (Register, Q14, Q15, Q16), Backlog, Experiments E19. No code changed; gates unchanged.
+
+## 2026-12-15 — Reel identification run to the end, work order step 6 begins (ENG-008) (collaborator + Claude Opus 5.5)
+
+- **Why:** work order step 6, after the arena's engine side. ENG-008 resumes where E13 stopped.
+- **Ran (E18):** lyrics for the 112 reels left (412 s on the RTX 4060, 0 failed), then `match`: of 141 reels, 100 matched at least one library song and 50 show a transition; 117 distinct songs, 70 A → B pairs whose songs both have the light tier. No code changed.
+- **Not done:** the spot-check by ear (the plan note's step 2) and so ENG-009, which would build on unchecked matches. 13 matched songs need the light tier (ENG-029).
+- **Docs:** Backlog ENG-008, ProjectState, Experiments E18. Gates unchanged (no code).
+
+## 2026-12-15 — Transitions render, play in the app, and the arena's engine side, work order steps 3–5 (ENG-006, WEB-4, ENG-007, ENG-026, ENG-027) (collaborator + Claude Opus 5.5)
+
+- **Why:** the owner's work order, steps 3–5, run unattended overnight at the collaborator's request. Claimed ENG-006, WEB-4, ENG-007, ENG-026, ENG-027 and WEB-8.
+- **Renderer (ENG-006)** (`engine/src/rdj/render.py`, new `render` extra, pedalboard): renders only the transition segment, so A's original → segment → B's original splice sample-exact at unity gain; loudness match ramps back to 0 dB; echo, 24 dB/oct high-pass sweep, Rubber Band stretch; a limiter that only touches overs. `rdj mix A B` writes a preview WAV. 16 previews of real pairs rendered for listening (E16).
+- **WEB-4** (`web/lib/music-engine/commandQueue.ts`, `RouteDJApp.tsx`): route commands run one at a time, and a route epoch drops playback results that come back after the route changed.
+- **ENG-007:** `rdj serve` (`engine/src/rdj/api.py`, new `api` extra: FastAPI, uvicorn) and `ApiMusicEngine` in the web app behind `NEXT_PUBLIC_RDJ_ENGINE=api` (the mock stays the default), with gapless Web Audio playback of A → segment → B (`web/lib/music-engine/api/`). The `MusicEngine` contract is unchanged. Checked in a real browser on the party set: a transition prepared while playing, the route advanced at B's downbeat without restarting the audio, no console errors. That check found two controller bugs, fixed test first: the tick loop stopped when the engine reported the same position twice, and a tick from before a user seek could seek back to the old position. The compass mapping is interim until ENG-012, and the route flips to B 1–2 s late (new row WEB-10, a contract question for the owner).
+- **Arena, engine side (ENG-026, ENG-027):** `engine/src/rdj/arena.py` (battle sets of 30 s clips, exit at 12 s, −16 LUFS, Opus; the vote store, votes completed from the battle list; merging returned vote files) and `engine/src/rdj/leaderboard.py` (Bradley-Terry with bootstrap intervals and Rank (UB), slices, the gate; tested against the arena note's worked examples). CLI `rdj arena build|board|gate|merge`, API `GET /api/arena/sets…`, `POST /api/arena/votes`. First real set `20261215-s1`: 12 battles, all clips 30 s and within 0.03 dB of −16 LUFS (E17).
+- **WEB-8 not built:** the owner picks the design (Roles). Three options are drawn on a private canvas, linked from Decisions Q14 with a recommendation.
+- **Decisions (Register, 15 Dec):** the renderer's design, how the app plays real transitions, the controller's playback ticks, and the arena's clip and vote design, all engineering choices within their items and flagged for the owner. New open question Q14 (the arena design).
+- **Docs:** Backlog (ENG-006, WEB-4, ENG-007, ENG-026 done; ENG-027 leaderboard done; WEB-8 waits for Q14; new WEB-10), ProjectState, Experiments E16–E17, Data (`_mixes/`, `_arena/`, the listening sheet, `web/node_modules`), engine README and CLAUDE.md (commands, extras, file map), web CLAUDE.md (the real engine, the queues).
+- **Gates:** engine (WSL) `pytest` 198 passed (42 new), `ruff check` and `ruff format --check` clean; web `npm run verify` green, 38 tests (23 new; lint, typecheck, build). Not verified: anything by ear (no one listened), the arena page (not built), Safari's Opus playback.
+
+## 2026-12-15 — The rule planner and the OPM route rules, work order step 2 (ENG-005, ENG-025) (collaborator + Claude Opus 5.5)
+
+- **Why:** the owner's work order, step 2: a rule planner that every later planner must beat (D13), with the 6 Dec route rules. Claimed ENG-005 and ENG-025.
+- **Plan schema 1** (`engine/src/rdj/plan.py`): one move from A to B; exit and entry at analyzed downbeats; primitives (`stop`, `start`, `echo`, `filter`) on a timeline in beats from A's exit; a `plan_id` hashed from what would be played; the D10 stamps the plan read (arena votes need them); raw features, scoring components and a templated "why".
+- **The rule planner `rule-1`** (`engine/src/rdj/planner.py`): `cut` and `echo_out` at phrase and section starts, scored on tempo (half and double time fold together), Camelot distance weighted by key confidence, phrase alignment, a vocal line running through the cut, energy against a direction (`hold`/`up`/`down`) and placement. `overrides.json` `bpm` and `key` win. Deterministic order.
+- **Route labels** (`engine/src/rdj/labels.py`, Q12 c): OPM from the manifest's `language`, `OPM_*` playlists, Tagalog lyrics or the same main artist; mixed language from the newest language survey (E6); `overrides.json` `scene` and `mixed_language` win. OPM ↔ non-OPM pairs get no plans, and mixed-language tracks get no wordplay moves.
+- **CLI:** `rdj plan A [B]` (plans for a pair, or A's best next songs; songs by ID or by text; `--top`, `--direction`, `--json`) and `rdj labels` (counts plus a CSV). `scripts/planner_survey.py` summarizes the planner over a selection.
+- **Bug fix in ENG-004, `beats` v2:** BPM was the median of beat intervals on beat_this's 20 ms grid, so it snapped to 42 values over the party set (off by 0.8 BPM at the median). It is now fitted over the beat grid. Re-ran beats, energy and structure on the 1,111 party tracks (0 failed, ~80 min) and rewrote the empty listening sheet with the new BPMs.
+- **Tried (E15):** labels on the party set: 1 OPM, 23 mixed. Ranking 1,110 songs for one A takes 3.1 s. Over 50 songs, the top plans are tempo-matched (all within 3%) and mostly key-compatible (37 of 50 within one Camelot step), but 23 of 50 cut through A's vocal line, and `echo_out` dominates. Both go to a new row, ENG-030, to tune once ENG-009 or the arena gives something to tune against. Nothing heard yet: the renderer is step 3.
+- **Decisions (Register, 15 Dec):** plan schema 1 and `rule-1`, and how the labels are computed, both made within their backlog items and flagged for the owner.
+- **Docs:** `engine/README.md` (planning section, commands), `engine/CLAUDE.md` (commands, file map, the override keys read), Backlog (ENG-004 fix note, ENG-005 and ENG-025 done, ENG-030), ProjectState, Experiments E15, Data.
+- **Gates (WSL):** `pytest` 156 passed (37 new); `ruff check` and `ruff format --check` clean. Web not touched.
+
+## 2026-12-15 — Light tier on the party set, work order step 1 (ENG-004) (collaborator + Claude Opus 5.5)
+
+- **Picked up** the owner's `owner/pickup` branch (14 Dec decisions and work order) on a new branch, `collab/light-tier`, without merging or committing. Claimed ENG-004.
+- **New analyzers**, each stamped (D10), in a `light` tier that runs after the heavy one: `beats` (beat_this 1.1.0 on the GPU), `key` (librosa chroma of the instrumental stem, Krumhansl-Kessler), `energy` (LUFS, peak, per-bar levels of the mix, low end, vocals and instrumental), `structure` (novelty sections, 8-bar phrase grid). Dependents carry `beats_from` / `stems_from` in their params, so a new beat grid or new stems make them stale. Pure helpers in `rdj/rhythm.py` and `rdj/keys.py`; `load_dependency` / `dependency_tag` in `analyzers/base.py`.
+- **CLI:** `rdj analyze --tier light`, `--selection party` (both Bar/Club Party lists, `config.PARTY_PLAYLISTS`, Q4), and `rdj status` reports every analyzer. `scripts/light_spotcheck.py` writes a 20-track listening sheet.
+- **Dependencies:** a `light` extra (beat-this, librosa, pyloudnorm; MIT/ISC) in `pyproject.toml` and `uv.lock`; `setup-wsl.sh` installs it. Installed into the WSL venv (12 packages added, nothing changed).
+- **Decisions (Register, 15 Dec):** the GPU is an RTX 4060 Laptop with 8 GB (`nvidia-smi`), so D2 stands; key without Essentia (AGPL-3.0, no current Python 3.11 wheel), flagged for the owner; embeddings split to ENG-004b; `--selection party` next to `mvp`.
+- **Run (E14):** all 1,111 party tracks in all four passes, 0 failed, ~2 h. Median 103 BPM, 4/4 on 1,083, median key confidence 0.08, median −8.7 LUFS, 6 sections per track. Not yet checked by ear.
+- **Backlog:** ENG-004 built and run (stays `doing` until the listening check); new ENG-004b (embeddings), ENG-004c (listening check, with what to watch: half-time BPM, 217 low-consistency downbeat grids, 159 low-confidence keys, the phrase offset) and ENG-029 (reel songs in `party`); ENG-005 notes its inputs and that overrides must win.
+- **Gates (WSL):** `pytest` 119 passed (29 new); `ruff check` and `ruff format --check` clean. Web not touched.
+
 ## 2026-12-14 — Owner pickup: decisions Q2, Q4 and Q8 to Q12, the arena (D13), a work order without dates, one machine (owner (Zuraxy) + Claude Opus 5.5)
 
 - **Why:** the owner stopped the collaborator's work on 14 Dec to make the open decisions, and asked for a benchmark in the style of scrandle.com and arena.ai that feeds the learning. Two corrections followed: all processing runs on the collaborator's laptop with no parallel work, and there is no timeline. The aim is usable output soon, so that listening and feedback can start.

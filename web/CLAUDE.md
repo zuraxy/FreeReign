@@ -18,13 +18,17 @@ npm run test       # vitest only
 npm run format     # prettier (write); only on files you changed
 ```
 
+With the real engine: run `rdj serve` in WSL, put `NEXT_PUBLIC_RDJ_ENGINE=api` in `web/.env.local`
+(gitignored), then `npm run dev`. Without the flag the app uses the mock.
+
 ## Architecture rule
 
 ```
 components/route-dj/*  →  RouteDJApp (controller)  →  lib/route-dj (pure reducer, selectors, positioning)
                                                    →  lib/music-engine/MusicEngine.ts (contract)
                                                         → MockMusicEngine.ts (today, deterministic, fixtures in data/)
-                                                        → ApiMusicEngine (planned, ENG-007: talks to engine/ FastAPI)
+                                                        → ApiMusicEngine.ts (ENG-007: `rdj serve`, real audio;
+                                                          NEXT_PUBLIC_RDJ_ENGINE=api, see createMusicEngine.ts)
 ```
 
 - **Visual components never import `data/` fixtures or an engine implementation.** They get
@@ -33,7 +37,9 @@ components/route-dj/*  →  RouteDJApp (controller)  →  lib/route-dj (pure red
 - **The `MusicEngine` contract is shared with the engine's future API.** Changing a method or
   type in `lib/music-engine/types.ts` is `[O]` work: update the mock, the tests, and note it in
   `Decisions.md` if it changes what the backend must provide.
-- **Async engine calls can overlap** (WEB-4). Don't add a network engine before that is handled.
+- **Async engine calls can overlap** (WEB-4, handled): route commands go through `commandQueue`
+  one at a time, ticks and user seeks through a second queue, and a route epoch drops results
+  that come back after the route changed. Keep new engine calls inside those queues.
 - Magic numbers (delays, positions) live in `lib/route-dj/constants.ts` and `positioning.ts`.
 
 ## File map
@@ -42,7 +48,9 @@ components/route-dj/*  →  RouteDJApp (controller)  →  lib/route-dj (pure red
 app/                      layout, page, globals.css (design tokens as CSS variables)
 components/route-dj/      RouteDJApp (controller), RecommendationCanvas (compass), cards, PlayerBar,
                           RouteTimeline (route strip), AddNextPanel, KeyboardHelp, StatusToast
-lib/music-engine/         MusicEngine contract, types, MockMusicEngine
+lib/music-engine/         MusicEngine contract, types, MockMusicEngine, ApiMusicEngine, createMusicEngine
+                          (the flag), commandQueue (WEB-4); api/: mapping (engine JSON → Track,
+                          CandidateTrack), timeline (pure gapless schedule), player (Web Audio)
 lib/route-dj/             reducer, selectors, positioning, constants
 data/                     mock tracks and session (fixtures; UI must not import these)
 tests/                    vitest: engine, reducer, export, app behaviour

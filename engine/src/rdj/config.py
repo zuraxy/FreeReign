@@ -24,6 +24,11 @@ MVP_PLAYLISTS = frozenset(
     }
 )
 
+# Q4 / D8 amendment (owner, 14 Dec 2026): the MVP route is party music, both Bar/Club Party
+# lists (+ reel-referenced songs, once ENG-008 names them). `mvp` above stays the heavy-tier set,
+# so Night Drive's stems and lyrics keep counting there. Selected with `--selection party`.
+PARTY_PLAYLISTS = frozenset({"Bar_Club_Party_Candidates", "Bar_Club_Party_Songs_Filtered"})
+
 # Music-video rips whose duration differs from Spotify's by more than this are flagged.
 DURATION_MISMATCH_S = 5.0
 

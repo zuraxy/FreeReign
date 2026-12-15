@@ -27,6 +27,7 @@ read, never authoritative. If a note and a root document disagree, the root docu
 | [2026-12-14-reel-benchmark-plan.md](research/2026-12-14-reel-benchmark-plan.md) | The collaborator's plan for the reel benchmark: identify the songs in each reel by lyrics (ENG-008), the hit@10 + cut accuracy metric (ENG-009), a first ranker, and the questions that went to the owner |
 | [2026-12-14-arena-and-scrandle.md](research/2026-12-14-arena-and-scrandle.md) | How arena.ai and scrandle.com work, tried on 14 Dec, and the arena designed from them for Route DJ (D13): the vote record, the leaderboard math, the learning loop, pitfalls |
 | [2026-12-14-owner-pickup.md](research/2026-12-14-owner-pickup.md) | The owner's decisions of 14 Dec, the work order and why it runs in that order, one machine for everything. Written for the collaborator's Claude |
+| [2026-12-15-engine-state-and-directions.md](research/2026-12-15-engine-state-and-directions.md) | The engine as of 15 Dec in detail: the light tier, `rule-1` and `rule-2`, the moves, style embeddings, the critic, the reel benchmark, the tuning and its numbers, what is unverified, and directions from the owner's guidance (as options, not orders). The place to start when picking up the engine |
 
 ### audits/
 
