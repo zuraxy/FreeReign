@@ -1,6 +1,6 @@
 # Project state — Route DJ
 
-What is implemented and where it runs. **Last updated: 2026-12-14.** History is in
+What is implemented and where it runs. **Last updated: 2026-12-17.** History is in
 [CHANGELOG.md](CHANGELOG.md); open work in [Backlog.md](Backlog.md); data locations in
 [Data.md](Data.md); run results in [Experiments.md](Experiments.md). Update this file whenever a
 feature lands, a gate count changes or a run finishes.
@@ -12,7 +12,7 @@ feature lands, a gate count changes or a run finishes.
 | Phase | Engine phase. The UI prototype is done (mock data). **The heavy tier has run on the full MVP set** (1 Dec): stems and lyrics for all 1,428 tracks, in the collaborator's WSL library. All processing runs on that laptop (owner, 14 Dec), and whether results come to the owner's laptop at all is Q13 (ENG-010d). **Lyrics finalized (6 Dec):** official text on 1,379 of 1,419 tracks with a reference (E12) |
 | Code | `main` at `00059c3` (restructure, `web/` + `engine/` split, committed and pushed). `collab/official-lyrics` adds `b155159` (6 Dec: the watchdog, language survey, lyrics overrides, official lyrics (Q7) and merge changes, with their tests and docs), and a pull request to `main` was opened for it. `collab/reel-identify` adds `62968b5` on top (14 Dec: reel identification by lyrics, ENG-008, and the write-ups of Q8 to Q12). `owner/pickup` starts from `collab/reel-identify` and adds the owner's decisions of 14 Dec: D13 and the work order. `rdj status` in the collaborator's WSL clone showed stems and lyrics 1,428/1,428 fresh (6 Dec) |
 | Next | **Work order (owner, 14 Dec):** there is no timeline (Q11). The work runs one item at a time on the collaborator's laptop, in the order in [Backlog.md](Backlog.md), "Work order": the light tier on the party set (ENG-004), the plan schema and OPM route rules (ENG-005, ENG-025), the renderer (ENG-006, the first transitions to listen to), playback in the app (WEB-4, ENG-007), then Arena v0, where blind A/B votes start (WEB-8, ENG-026, ENG-027, D13). Reel identification (ENG-008) is paused at stems 141/141 and lyrics 29/141 (E13) and resumes after the arena, for the baseline. The dated timeline of 6 Dec is withdrawn. Why: `notes/research/2026-12-14-owner-pickup.md` |
-| Quality | `web`: `npm run verify` green (29 Nov; 15 tests). `engine`: 90 tests, ruff clean (14 Dec, run in WSL). **GPU benchmark passed** on the RTX 4060 (29 Nov, E3); **full run complete** (1 Dec, E4/E5) |
+| Quality | `web`: `npm run verify` green (17 Dec; 26 tests, 11 of them the song ranker's, run on a Linux copy). `engine`: 90 tests, ruff clean (14 Dec, run in WSL). **GPU benchmark passed** on the RTX 4060 (29 Nov, E3); **full run complete** (1 Dec, E4/E5) |
 | Machines | All processing runs on the collaborator's laptop, one item at a time (owner, 14 Dec). Its GPU is recorded as an RTX 4060 8 GB (E3, D2 amendment). The owner called the laptop "4090 and all that" on 14 Dec, so the collaborator confirms the spec and amends D2 if it changed. The owner's laptop runs no processing. How the owner and listeners hear the output is Q13 |
 
 ## Architecture
@@ -44,6 +44,8 @@ Decisions behind it: [Decisions.md](Decisions.md) D1–D13.
 - **`doctor`, `status`.** Plus `engine/scripts/setup-wsl.sh` and a GPU-machine guide in `engine/README.md`.
 - **`scripts/heavy_watchdog.py`** (29 Nov): supervises a long `rdj analyze` run. It restarts the run on a stall (10 min), a failure streak (5) or a crash, pins `--device cuda`, and exits 75 when WSL needs `wsl --shutdown`. A PowerShell one-liner in the README handles that reset.
 - **`scripts/reel_identify.py`** (14 Dec, ENG-008, paused): registers the 141 reels as tracks in `library/_reels/`, runs stems and lyrics on them (`prepare`, `analyze`, resumable), and finds the library songs in each reel by their lyrics (`match`). Run so far: stems 141/141, lyrics 29/141, `match` not run (E13).
+
+**Song ranking library (`web/lib/song-ranking/`, 17 Dec, POLL-0).** The ranker for the planned song poller: Bradley-Terry with a prior, a party bar, a left-bias term, intervals, rank ranges and pair choice. Pure TypeScript with tests and a simulation (E14); Lean 4 proofs in `proofs/song-ranking/`. There is no page, vote store or song list yet (POLL-1 to POLL-5, waiting on Q14 and Q15). Method and build guide: `notes/research/2026-12-17-song-poller.md`.
 
 ## Not started
 

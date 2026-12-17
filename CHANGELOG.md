@@ -11,6 +11,16 @@ so their relative links point at the old locations listed in `notes/archive/2026
 
 ---
 
+## 2026-12-17 — Song poller: ranking library, simulation, proofs and build guide (owner (Zuraxy) + Claude Opus 5.5)
+
+- **Why:** the owner plans a poller that asks which of two party songs people prefer. He asked for a sound ranking method (checked against arena.ai and other systems), proofs, the code in this repository, and documentation on how to build it. His first idea, ranking by win rate with ties, puts every 1–0 song at rank 1 and ignores who a song beat.
+- **New:** `web/lib/song-ranking/` (`ranker.ts`: Bradley-Terry with a Gaussian prior, a party bar for Both good / Both bad, a left-bias term, Laplace intervals, best and worst rank, pair choice by information; `simulation.ts`), `web/tests/song-ranking.test.ts` (10 tests, each tied to a theorem or a design rule) and `web/tests/song-ranking-simulation.test.ts` (a quick check in every verify, the full run with `SONG_RANK_SIM=full`). `proofs/song-ranking/` holds 15 Lean 4 theorems: rank ranges never understate or overstate a song when the intervals hold, Bradley-Terry ignores vote order and online Elo doesn't, an unbeaten song has no finite fit without a prior, the prior bounds it, and a coin-flip pair teaches the most. `notes/research/2026-12-17-song-poller.md` has the method, the evidence, what Scrandle's data showed on 17 Dec (an `elo` field per dish plus a displayed rating that behaves like a win rate), and a 9-step build guide.
+- **Decided (Decisions.md):** Register row, the song poller and its ranking method (owner). New open questions Q14 (what voters hear, where the poller runs), Q15 (place in the work order) and Q16 (whether ENG-027 reuses the ranker), each with a recommendation.
+- **Backlog:** new "Song poller" section, POLL-0 (done) to POLL-7. ENG-027 points at Q16.
+- **Experiments:** E14, the simulation (60 songs, 20 seeds). With chosen pairs the ranker finds 8.6 of the true top 10 after 2,400 votes; win rate finds 8.0 with random pairs and 6.3 with the same chosen pairs; the intervals cover 95–97%.
+- **Also:** ProjectState.md, notes/README.md (the note indexed), CLAUDE.md (`proofs/` in the layout), `.gitignore` (Lean's `.lake/` build folders).
+- **Gates:** `web`: `npm run verify` green, 26 tests (15 before). Run on a Linux copy of `web/` after a fresh `npm ci`, because the checkout's `node_modules` holds Windows-only binaries; not run on Windows. `engine`: not run, no engine code changed. Lean: `SongRank.lean` checked with Lean 4.37.0 built from source (exit 0, no `sorry`); not part of the gates.
+
 ## 2026-12-14 — Owner pickup: decisions Q2, Q4 and Q8 to Q12, the arena (D13), a work order without dates, one machine (owner (Zuraxy) + Claude Opus 5.5)
 
 - **Why:** the owner stopped the collaborator's work on 14 Dec to make the open decisions, and asked for a benchmark in the style of scrandle.com and arena.ai that feeds the learning. Two corrections followed: all processing runs on the collaborator's laptop with no parallel work, and there is no timeline. The aim is usable output soon, so that listening and feedback can start.

@@ -235,6 +235,9 @@ desktop.ini
 .idea/
 *.swp
 
+# Lean 4 build output (proofs/)
+.lake/
+
 # Claude Code personal layers (shared rules live in CLAUDE.md and .claude/settings.json)
 .claude/settings.local.json
 CLAUDE.local.md

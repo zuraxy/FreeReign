@@ -127,6 +127,7 @@ work from Windows PowerShell.
 web/       Next.js 16 UI (compass, route strip, player), MockMusicEngine    → web/CLAUDE.md
 engine/    Python 3.11 `rdj` CLI: ingest, store, analyzers, handover/merge  → engine/CLAUDE.md
 notes/     research/, audits/, experiments/, archive/ (non-authoritative)   → notes/README.md
+proofs/    Lean 4 proofs of the song ranker (not part of the gates)         → proofs/song-ranking/README.md
 songs/     local music library + manifest.csv        (gitignored, see Data.md)
 reels/     reference Instagram DJ reels              (gitignored except 2 inventories, see Data.md)
 library/   engine analysis store                     (gitignored, see Data.md)

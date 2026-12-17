@@ -1,0 +1,5 @@
+name = "songrank"
+defaultTargets = ["SongRank"]
+
+[[lean_lib]]
+name = "SongRank"
