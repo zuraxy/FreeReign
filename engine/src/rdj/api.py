@@ -17,6 +17,7 @@ in `MockMusicEngine`. The engine answers questions about the library and renders
     GET /api/arena/sets/{set_id}             one set's battle list
     GET /api/arena/sets/{set_id}/clips/{f}   a battle clip
     POST /api/arena/votes                    a vote, checked against its battle (422 if not)
+    /api/review/...                          the listening room (WEB-12), see `review_api.py`
 
 The browser plays A's original up to `render.a_until_s`, then the segment, then B's original
 from `render.b_from_s` (D5). Segments are cached in `<library>/_mixes/` by plan ID.
@@ -186,6 +187,8 @@ def create_app(
     songs_root: Path,
     selection: str = "party",
     origins: tuple[str, ...] = DEFAULT_ORIGINS,
+    lab_root: Path | None = None,
+    device: str = "auto",
 ):
     from fastapi import Body, FastAPI, HTTPException, Query
     from fastapi.middleware.cors import CORSMiddleware
@@ -284,5 +287,25 @@ def create_app(
             return arena.record_vote(cat.library.root, sub)
         except arena.BadVote as exc:
             raise HTTPException(422, str(exc)) from exc
+
+    if lab_root is not None:  # the local listening room (WEB-12); never part of a public server
+        from rdj import cards, review_api
+
+        lab_library = Path(lab_root) / "library"
+
+        def about(tid: str) -> dict[str, Any] | None:
+            if tid not in cat.views:
+                return None
+            return cards.song(tid, cat.track(tid), lab_library)
+
+        review_api.mount(
+            app,
+            lab_root,
+            origins,
+            known=lambda tid: tid in cat.views and (lab_library / tid).is_dir(),
+            render=review_api.pair_renderer(lab_root, songs_root, device),
+            about=about,
+            cover=lambda tid: cards.cover(songs_root, cat.records[tid]),
+        )
 
     return app

@@ -349,7 +349,20 @@ def cmd_serve(args) -> int:
 
     paths = _paths(args)
     origins = tuple(args.origin) if args.origin else DEFAULT_ORIGINS
-    app = create_app(paths.library_root, paths.songs_root, args.selection, origins)
+    from rdj.review_cli import lab_root
+
+    lab = lab_root(args)
+    room = (lab / "library").is_dir() and args.host in ("127.0.0.1", "localhost", "::1")
+    app = create_app(
+        paths.library_root,
+        paths.songs_root,
+        args.selection,
+        origins,
+        lab_root=lab if room else None,
+        device=args.device,
+    )
+    web = origins[-1] + "/review"
+    print(f"Listening room: {web}" if room else f"No listening room (no experiment root at {lab})")
     print(f"Route DJ engine API on http://{args.host}:{args.port} (origins: {', '.join(origins)})")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
@@ -525,6 +538,8 @@ def build_parser() -> argparse.ArgumentParser:
     sv.add_argument("--port", type=int, default=8765)
     sv.add_argument("--selection", choices=["mvp", "party", "all"], default="party")
     sv.add_argument("--origin", action="append", help="allowed web origin (repeatable)")
+    sv.add_argument("--lab", help="experiment root of the listening room (env RDJ_LAB_ROOT)")
+    sv.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     sv.set_defaults(func=cmd_serve)
 
     ar = sub.add_parser("arena", help="blind battles of rendered transitions (ENG-026, ENG-027)")
@@ -553,6 +568,12 @@ def build_parser() -> argparse.ArgumentParser:
             x.add_argument("--exclude-ties", action="store_true")
             x.add_argument("--min-battles", type=int, default=0)
     ar.set_defaults(func=cmd_arena)
+
+    from rdj.learn_cli import add_parsers as add_learn_parsers
+    from rdj.review_cli import add_parsers
+
+    add_parsers(sub)
+    add_learn_parsers(sub)
     return p
 
 

@@ -6,7 +6,8 @@ between songs from a local MP3/FLAC library. Two stacks in one repo: a **Next.js
 and a **Python engine** (`engine/`) that analyzes audio, plans mixes and renders them.
 
 This file is the working agreement for every agent and both people in this repository.
-[AGENTS.md](AGENTS.md) only points here. Stack-specific rules are in [web/CLAUDE.md](web/CLAUDE.md)
+[AGENTS.md](AGENTS.md) points here and repeats the startup/closeout memory checklist for discovery.
+It does not create a second working agreement. Stack-specific rules are in [web/CLAUDE.md](web/CLAUDE.md)
 and [engine/CLAUDE.md](engine/CLAUDE.md), which load when you work in those folders.
 
 ## The repository is the memory
@@ -135,3 +136,14 @@ library/   engine analysis store                     (gitignored, see Data.md)
 
 Personal preferences go in `CLAUDE.local.md` or `.claude/settings.local.json`, both gitignored.
 Never put shared rules there.
+
+## DJ subject-matter reference
+
+For DJ technique research, planner reasoning, recipe annotation and listening rubrics, start
+with [the comprehensive DJ technique handbook](notes/research/2026-12-15-dj-technique-handbook.md)
+(requested 15 Dec 2026). It is a single long-form research reference, an explicit exception to
+the usual short-note convention. Keep its source evidence, original synthesis, suggested
+parameters and project snapshot distinct. It does not approve architecture or change D1-D13.
+Do not treat an eight-bar grid, a key tag, a tempo fold or a clean critic score as proof that a
+transition works musically. Research does not establish that this session listened to or
+validated the project's audio.

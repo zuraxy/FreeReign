@@ -76,3 +76,12 @@ def test_transition_errors(client):
     late = client.get("/api/transition", params={"a": "A1", "b": "B2", "after_s": 69})
     assert late.status_code == 409
     assert client.get("/api/segments/../../etc").status_code == 404
+
+
+def test_the_listening_room_is_only_there_with_an_experiment_root(client, tmp_path):
+    assert client.get("/api/review/pairs").status_code == 404
+    lib = tmp_path / "library"
+    app = create_app(lib, tmp_path / "songs", "party", lab_root=tmp_path / "lab", device="cpu")
+    room = TestClient(app, base_url="http://127.0.0.1:8765")
+    assert room.get("/api/review/pairs").json() == {"comparisons": [], "can_render": True}
+    assert room.get("/api/health").json()["tracks"] == 4

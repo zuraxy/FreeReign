@@ -11,6 +11,245 @@ so their relative links point at the old locations listed in `notes/archive/2026
 
 ---
 
+## 2026-12-18 - v4 Round 2 built and handed out (collaborator + Claude Opus 5.5)
+
+Round 2 asks which song comes next (Register 18 Dec, Q24), so it was built and delivered in one go, as asked.
+
+- New `engine/src/rdj/song_rounds.py` and `rdj learn v4 build --round 2` (once Round 1 has no one waiting): each pair starts from one song A, and its two versions go to each selector's first song from the same pool of fresh songs, both planned by `rule-3`. Half the pairs keep A's moment and the kind of handover; half are each selector's whole best transition. 6 hold, 3 up, 3 down per half. Agreement on the same song is counted and another A drawn. 16 tests, written first.
+- A pair whose versions go to different songs now says so to the page: `ends` per side, the asked direction in the task text, and the songs named in alphabetical order elsewhere, so nothing tells the versions apart. `analyze` and `verify` read any round's halves and every song a pair plays. The blind index names both next songs in alphabetical order (a test first: it had named only one, which would have given a version away).
+- Web: each card shows its own next song (`Duel.ends`); a test first.
+- `v4-r02`, seed 42001: 24 pairs from 28 draws, 0 problems at verification; both selectors chose the same song 4 times. A first run was killed at pair 23 for memory (7 GB in WSL): every rendered option was kept until the end. Only the one still needed is kept now; peak 3.3 GB.
+- Packs: Yin `D:\DJ\Feedback-v4\r02\pack-yin` (2c438b2a6d72e0b9), Zuraxy (a0c652599738989d) on the same private Claude page, version `1797590379-33bc`, after checking it held no answer newer than the saved ones. `check_pack`: nothing wrong for both. Opened from disk in Edge: each card shows its own next song, the task says the direction, both clips play. Instructions: `r02/HOW-TO-LISTEN.md`.
+
+Gates: engine 654 passed, ruff and format clean (the index test since: 14 of `test_learn_cli` passed); web `npm run verify` green with 118 tests.
+
+## 2026-12-18 - Round 1 counted on the listeners' word; Round 2 is the next song (collaborator + Claude Opus 5.5)
+
+Yin said both listeners heard every clip in full and asked that every answer count; Yin also chose the next-song round as Round 2 (Register, Q24).
+
+- New `rdj learn v4 heard`: keeps a listener's word that they heard every pair of a set in full, in `learn/said-heard.jsonl` (added to, never rewritten). `analyze` and `report` count those answers as heard and still show the page's own count (`logged`, `heard_by_all_logged`), so neither hides the other. Tests first: 3 new tests.
+- Round 1 again (E38): all 24 pairs count for both. Nobody would play `rule-4`'s version alone on any pair; Zuraxy would play `rule-3`'s alone on 2. **`rule-3`'s handover stays; `rule-4`'s changes are not adopted.**
+- New round order: 2 next song, 3 moments, 4 integration, 5 recovery only if needed. Every later B is the engine's first choice. Study report and `state.json` updated; ENG-064 (build Round 2) added; WEB-19 now starts with checking that the page records what is played.
+
+Gates: engine 638 passed, ruff and format clean. Web unchanged.
+
+## 2026-12-18 - Round 1 answered: the songs, not the handover (collaborator + Claude Opus 5.5)
+
+Yin and Zuraxy both answered all 24 pairs of `v4-r01`. Both answer files are saved as they came (`D:\DJ\Feedback-v4\r01\answers-yin.json`, from Yin's folder; `answers-zuraxy.json`, from the private Claude page with the feedback loop skill's `collect_answers.py`) and imported twice after a backup each (`backups/2026-12-18-before-receive-1` and `-2`); the second runs added nothing.
+
+- `rdj learn v4 analyze` and `report`: exit 3, too few answers to act on. Only 7 of 24 pairs were heard by both through the change and B's landing (20 needed, plan §4), mostly because answers came before B's landing finished; four of Yin's answers have no playback of B. A looser reading (the changed stretch only) gives 13, still short, so the frozen rule stays.
+- Of 48 answers, 29 say both versions are bad. `rule-4` was preferred 6 times and `rule-3` 6 times. In the comments, both listeners blame the song pairs most, then the part of each song used, and say 7 times they couldn't hear a difference.
+- Decision for the experiment: **keep `rule-3`'s handover policy, no change to `rule-4`.** Nothing about the production default changes.
+- New study report `D:\DJ\Feedback-v4\V4-to-V5-listening-and-learning-report.md`, sections 0 to 12, partial (Round 1 only), with a snapshot in `reports/v4-r01-d55e7149d342/`. Per-pair feedback report `r01/feedback/Round-1-feedback.md`: the skill's `verify_report.py` found nothing wrong.
+- Records: E37, Q24 (the order of Round 2, for the owner), WEB-19 (make sure the changed part is heard before an answer is saved), `Data.md`, `ProjectState.md`.
+
+No code changed; gates not rerun (last: engine 635 passed, ruff clean; web verify green with 117 tests).
+
+## 2026-12-18 - Yin listens to Round 1 only (collaborator + Claude Opus 5.5)
+
+The requester doesn't want the 42 older pairs: the engine has changed since then, so answers to them can't steer it.
+
+- **Yin's pack** is now the same 24 pairs as Zuraxy's (pack `cfcfe00f97d6d9be`), at the same path. It takes over answers the browser still has from Yin's two earlier packs, now in `pack-yin-24-replaced` and `pack-yin-66-replaced`.
+- **Unchanged:** one run with no groups, and only open pairs shown. The older sets stay unanswered by Yin.
+- **Checked:** the skill's pack check found nothing wrong. No code changed, so no gates run.
+
+## 2026-12-18 - Zuraxy's 24 new pairs are on the private page (WEB-14, collaborator + Claude Opus 5.5)
+
+The requester agreed, if the set on the page was fully answered.
+
+- **Checked first:** all 17 answers and 17 notes of the old set are in the store, and the raw copy was made after the last of them.
+- **Replaced:** same page, same access. It now holds pack `5decdbc20375213c` (122 files). The earlier answers stay in its database.
+- **Not checked:** the page wasn't opened on claude.ai, because the browser here isn't signed in. No code changed, so no gates run.
+
+## 2026-12-18 - Everything a listener still has open, in one run (WEB-18, collaborator + Claude Opus 5.5)
+
+The requester asked for no more groups while we test and tune, and to see only what isn't answered yet.
+
+- **The page:** "Pair 1 of 66" counts only open pairs. Before, it cut the list into groups of 10 (8 for v4) and counted answered pairs in them, so Yin started at "Round 4 of 10". All open pairs can be listed, and any of them opened. The Library folds finished comparisons away.
+- **One queue:** without `?set=` or `--set`, every open pair of every set comes in one run, the v4 study first and whole.
+- **No answer twice:** a new pack takes over answers that the browser still has from the same listener's earlier packs.
+- **Yin's pack** now holds all 66 open pairs (24 of v4, then 42 older), at the same path. The 24-pair one is beside it in `pack-yin-24-replaced`. Zuraxy has only the 24 of v4 open.
+- **Gate:** engine 635 tests, ruff clean. Web `npm run verify` green, 117 tests. Opened from disk in Edge with a throwaway profile: carry-over, list, choosing a pair and reopening work.
+
+## 2026-12-18 - The feedback loop skill covers the whole loop (collaborator + Claude Opus 5.5)
+
+The requester asked for one global skill on the tuning loop, from choosing songs to import and export, by updating the existing one.
+
+- **Skill `ab-feedback-loop`** (on the collaborator's laptop, outside the repository): now also covers choosing songs, making the versions, packs, the shared page, the v4 rounds and tuning. New rule: a listener isn't told what an open round compares.
+- **Its scripts:** answers of two people on one page are no longer mixed, the report check covers the "would you play it" answer and the reasons, and answer files saved from PowerShell can be read. New `check_pack.py` checks a pack and lists the files to publish.
+- **Checks:** 11 script tests. The way back was rehearsed with made-up answers on a throwaway copy of the store, since deleted. The three saved sets come out the same. It wasn't tried in a fresh session.
+- **Unchanged:** engine, web, votes, packs and the shared page. No gates run, because no project code changed.
+
+## 2026-12-18 - The v4 engine and its first blind round (ENG-057 to 061, WEB-16/17, E35, E36, collaborator + Claude Opus 5.5)
+
+The requester asked for the v4 plan (RES-008) to be built, up to a first round that Yin and Zuraxy can answer.
+
+- **`rule-4`**, experimental, with its own path through planning, search, rendering, duels and packs (`rule4.py`, `musical_handover.py`): B is held under A until its turn, A finishes its line and leaves by the kind of moment it is in, and the shortlist keeps different kinds of moments. `rule-2` stays the default and `rule-3` gives the same results as before.
+- **Song families** (`cohorts.py`): one frozen map for the whole library replaces two that disagreed. 9 songs were in the wrong partition, and 15 families are kept out (E34, ENG-060).
+- **Next song first** (`next_song.py`, `rdj learn v4 next`): an offline prototype that picks songs that fit, renders the best three, or waits for A's next phrase. It isn't in the app.
+- **Round 1** (`rounds.py`, `rdj learn v4`): `v4-r01`, 24 pairs where one song's part differs and the rest is identical, with one private pack per listener. Three pairs of the first draw were too quiet a difference to hear and were replaced before anyone listened; that draw is kept.
+- **The listening page:** asks which version the listener would play, how sure they are and why, before anything is revealed. Also "can't tell", skip, parts of eight, and an answer that can change until it is saved. `/review?set=NAME` shows one set. A pack now opens with a double click on `index.html`, without a server. On a plain local server, jumping in the waveform went back to the start, and about one in eight connections on this computer hung for 19 s (cause not found, also with another server). Clips from a server are loaded whole, which fixes the jumping.
+- **Answers:** a pack belongs to one person and one set, and the wrong one is refused. The analysis counts only pairs where both people heard the whole change. The reviewer's report shows the new answers too.
+- **Found on the way:** the selector took the first letter of an artist for the artist. Fixed, with a test.
+- **What speaks against `rule-4`:** it doesn't reach the reel DJs' moments more often, and may choose the filter build too often (E36, ENG-062). Nobody has listened yet.
+- **Gate:** engine 632 tests, ruff clean, doctor passes, replay of 07, 13 and 16 identical. Web `npm run verify` green, 110 tests. Both packs were checked by program. Zuraxy's was opened from disk in Edge and one pair was answered in a throwaway profile; Yin's uses the same page.
+- **Not done:** nothing is uploaded, trained or promoted. No confirmation song was used. Rounds 2 to 5 wait for the answers.
+
+## 2026-12-18 - V4 analysis and implementation plan (RES-008, E34, collaborator + Codex GPT-6)
+
+Wrote the [engineering handover](notes/research/2026-12-18-v4-analysis-and-implementation-plan.md) for the requested v4 fundamentals,
+controlled feedback rounds and v5 evidence report. A read-only WSL metadata check showed that
+the two family maps assign nine party tracks to different partitions. Documented the resulting
+capacity limits and proposed separate readiness tests. Checked document links, tables and
+repository whitespace. No engine or web changes, stack gates, model fitting or listening sets.
+
+## 2026-12-17 - V3 handover and learning review (RES-007, ENG-055, E33, collaborator + Codex GPT-6)
+
+Saved [listening impressions](notes/audits/2026-12-17-v3-first-pass.md) before individual feedback.
+The [audit](notes/audits/2026-12-17-v3-listening-and-learning.md) connects the listener comments to actual audio, cue and
+release controls, learning eligibility and the rankingSongs approach. All 13 length comparisons
+also changed the ending. Proposed a same-cue experiment and separate acceptance labels in Q21–22.
+Checked exported outcomes, playback spans, plan identities and stereo signal differences.
+Research and memory only. No engine or web gates run, training, new pack or promotion.
+
+## 2026-12-17 - The collaborator's answers joined with the owner's in one report (ENG-054, E32, collaborator + Claude Opus 5.5)
+
+The collaborator had answered the first set on the local page too, and asked for one report with both people's answers and a new file name.
+
+- **Answers:** 23 of the 24 rounds of `discovery-20261216` and two three-version reviews. They were already in the local store; raw copies are now beside the report.
+- **Result:** of 21 pairs both judged, the collaborator rejects 17 and the owner 10, and all 10 are among the 17. Both fault the randomly paired songs. The main lead, the handover, is unchanged, because only the owner has heard sets 2 and 3.
+- **Report:** renamed to `Listening-report-Yin-and-Zuraxy.md`, same folder. `README.md` there is gone.
+- **Engine, `rdj learn feedback`:** the overview shows every listener's verdict side by side, each round says when someone saw A and B the other way around or when their vote isn't used for learning, and `--name` sets the file name.
+- **Skill `ab-feedback-loop`** (outside the repository): its check and its counts handle a second listener.
+- **New row:** WEB-17 (correct a misclicked vote).
+- **Gate:** engine 540 tests, ruff clean. Web code unchanged. The report's check found nothing wrong.
+
+## 2026-12-17 - The owner's third feedback, and a stop on further sets (ENG-056, E31, collaborator + Claude Opus 5.5)
+
+The requester asked whether more A/B testing would help, or whether it's time to re-evaluate the engine and prepare the arena.
+
+- **Answers:** 17 of 17 rounds with notes, backed up and imported; a second import added nothing.
+- **Result:** the DJ's cut point won 3, ours 6, and 7 were both bad. The moment alone isn't the problem. The comments are about how A leaves and B arrives, and most rule-3 versions share one way of doing that.
+- **Report for GPT Astra 6.3:** now 65 rounds. Its questions start with the handover.
+- **Decision proposed:** no fourth set until the engine changes. New rows: ENG-057 (handover), WEB-16 (several listeners on the page), and Q20 (when the arena is ready, and for whom).
+- **Gate:** no code changed, so no tests were run. The report's check found nothing wrong.
+
+## 2026-12-17 - A third set from the DJs' own cut points, and the feedback loop as a skill (ENG-056, E30, collaborator + Claude Opus 5.5)
+
+The requester asked for a set that tests the timing complaint (E29), and for the loop as a reusable skill.
+
+- **Engine, `rdj learn focus --ask moment`:** rule-3 at the moment where a reel's DJ changed songs, against rule-3 at its own pick, with the same search and checks. The planner itself isn't changed.
+- **Set:** `moment-20261218`, 17 pairs: 11 return with a version the owner hasn't heard, 6 are new. It replaced the second set on the same private page; all earlier answers were imported first.
+- **Engine, `rdj learn feedback`:** each round names its versions, so the report will show which one used the DJ's cut.
+- **Skill:** `~/.claude/skills/ab-feedback-loop` on the collaborator's laptop, outside the repository: import answers, update the one report, decide whether another set would help. Its scripts give the same files and counts as the first two sets. It wasn't tried in a fresh session.
+- **Gate:** engine 539 tests, ruff clean. Web code unchanged; one clip was played on this computer and all 79 files load. The set wasn't opened on claude.ai.
+- **Unchanged:** every planner, and rule-2 as the default.
+
+## 2026-12-17 - The owner's second feedback, compiled into one report for Astra (ENG-054, E29, collaborator + Claude Opus 5.5)
+
+The owner answered the second set on the private page. The requester asked to add it to the report for GPT Astra 6.3, with where to find each song and the comments.
+
+- **Answers:** 24 votes and 24 notes brought in with `rdj learn receive`, and all 24 votes count for learning. 10 of 24 pairs are bad both ways. With better-matched songs, the complaint moved from which songs to when the cut comes (E29).
+- **Engine, `rdj learn feedback`:** takes `--set` more than once and keeps counting, so earlier round numbers stay. It also lists every song with its file and rounds, and shows what other listeners said in the same A and B.
+- **Report:** `D:\DJ\Feedback-zuraxy-20261216\README.md`, outside the repository, now has 48 rounds and 92 songs, the 11 reference reels, and our cut points next to the DJs'.
+- **Gate:** engine 534 tests, ruff clean. Web code unchanged.
+- **Unchanged:** every planner, rule-2 as the default, and the shared page.
+
+## 2026-12-17 - The owner's first feedback, an index for Astra, and a second set (ENG-053, ENG-054, E28, collaborator + Claude Opus 5.5)
+
+The owner answered the whole first set on the private page, with a note on every round. The requester wants Astra to review the architecture from it, and a second set without repeats on the same page.
+
+- **Answers:** 24 votes and 24 notes brought in with `rdj learn receive`; 18 votes count for learning. 11 of 22 pairs are bad both ways, mostly for the songs. Neither our fault measures nor `vibe` sees that (E28).
+- **Engine, `rdj learn feedback`** (`feedback.py`): a folder with an index in Markdown, the clips as that listener heard them, and the same as JSON with whole plans. The first is `D:\DJ\Feedback-zuraxy-20261216`, outside the repository: notes and clips are never committed.
+- **Engine, `rdj learn focus`** (`focus.py`): duels where both sides are the best of several measured renders. Pairs come from trusted DJ reels or are close in tempo, years, mood and style. Each asks for a short against a long blend, or rule-3 against rule-2. No pair or song from an earlier duel set, and no consistency repeats. `focus-20261217`: 24 pairs, 11 from reels.
+- **Artifact:** the second set replaced the first on the same private page; earlier answers stay in its store.
+- **Gate:** engine 532 tests, ruff clean. Web code unchanged; the pack page was built, and a round was played on this computer. The new set wasn't opened on claude.ai.
+- **Unchanged:** every planner, and rule-2 as the default.
+
+## 2026-12-16 - Arena: seek on the waveform, notes, vote any time (WEB-15, E27, collaborator + Claude Opus 5.5)
+
+The requester and the owner listened to most of the pack, liked less than half, and asked for three changes.
+
+- **Web** (`Wave`, `DuelStage`, `DuelRoom`, `PackReviewClient`, `shared.ts`): press or drag on the waveform to seek (arrows move 5 seconds), instead of a separate slider. Votes are open from the start. An expandable "Notes" has room for A, B and anything else, stays open between rounds, and can be changed after the vote. A note that can't be sent waits in the browser. The same in listening packs, where "Copy my answers" includes the notes.
+- **Engine** (`duels.py`, `evidence.py`, `release.py`, `listening_pack.py`, `POST /api/review/duels/notes`): notes in `learn/notes.jsonl`, each with the version it is about. A vote counts for learning once some of both transitions was played; the release check still asks for both whole. `EXTRACTION` is now `pref-2`.
+- **Why the Arena felt worse than the earlier page** (E27): it plays alternatives on random songs, not the engine's final picks. The change of front page from Library to Arena came with WEB-13, and that wasn't said clearly then. Proposed: ENG-053.
+- **Gate:** engine 522 tests, ruff clean; web `npm run verify` green, 95 tests and the build. Seeking, notes and a vote without listening were tried in a browser, on this computer. The private artifact has the new page; it wasn't opened there.
+- **Open:** no answers have reached the artifact's store or this computer yet.
+
+## 2026-12-16 - Listening packs, to share the duels with the owner (ENG-052, WEB-14, collaborator + Claude Opus 5.5)
+
+The requester wants the owner to vote too, with a Claude artifact for now.
+
+- **Engine** (`listening_pack.py`, `rdj learn pack`, `rdj learn receive`): one listener's open duels as files, in their own order and sides, with the results in files that the page reads only after an answer. Release duels never go in. Answers are checked like any vote, are added once however often they are sent, and note the pack they came in.
+- **Web** (`pack/`, `PackApp`, `PackReviewClient`, `shared.ts`, `npm run build:pack`): the same Arena as one page without the engine. Answers stay in the browser, go to the artifact's own store where the viewer may write, and can always be copied as text. "Just looking" keeps nothing.
+- **Gate:** engine 512 tests, ruff clean; web `npm run verify` green, 87 tests and the build. One round was played and answered in a browser; its answer was imported twice into a temporary copy (added once) and named the right versions. All 48 clips match their versions.
+- **Online:** https://claude.ai/artifact/1Wm9H13nxLW6uH2H7F8uKw, private to the collaborator, with all 118 files and a store in which each listener writes only their own answers. It was public for a few minutes while it held only the page, song titles and results; the clips and covers went up after it was private again.
+- **Checked by the collaborator:** the clips play on claude.ai. **Not checked:** whether the owner's account may save answers there. If not, the copy button is the way back.
+
+## 2026-12-16 - Transition Arena design for the duels (WEB-13, collaborator + Claude Opus 5.5)
+
+The requester sent two mockups and asked to adapt to them. `/review` now opens on the Transition Arena.
+
+- **Web** (`ArenaHeader`, `DuelRoom`, `DuelStage`, `DuelCards`, `Wave`, `Cover`, `arena.module.css`): header with Explore, Arena and Library, daily challenge, rounds of ten, starting track, two cards with waveform, own play button, time and volume, four votes, then the result. The three-way pages take the same colors. Each version starts from its own beginning; keys 1 and 2 still switch at the same moment.
+- **Engine** (`cards.py`, `duels.py`, `review_api.py`): covers read from the MP3s, waveforms of the clips, BPM, key and genre, answers given today, and the result of an answered duel. Vote shares leave out tests and half-heard answers, and stay hidden with one voter.
+- **"Both are good"** replaces "About the same" on the page (`both_good`, see Decisions).
+- **Gate:** engine 502 tests, ruff clean; web `npm run verify` green, 73 tests and the build. Looked at in a browser at 375, 1024, 1440 and 1672 px as a `test-` listener.
+- **Not done:** the main Route DJ page keeps its own header.
+
+## 2026-12-16 - Listening room, learning pipeline and rule-3 evaluation (ENG-015/028/040 to 047, WEB-12, collaborator + Claude Opus 5.5)
+
+Finishes the [implementation plan](notes/research/2026-12-16-engine-and-local-listening-plan.md) that the entry below started. Results and how to listen: [E26 note](notes/experiments/2026-12-16-rule3-and-listening-room.md). **Nobody has listened to rule-3 yet. Rule-2 stays the default and nothing is deployed.**
+
+- **Listening room** (`web/app/review`, `components/review`, `lib/review`; `reviewdb.py`, `review_api.py`): three versions with independent ✗ ✓ ♡, reasons, notes, marked moments and replay, saved as events that survive refreshes, restarts and an engine that stops. Blind until the review is sent. Two songs of your choice can be rendered from the page.
+- **Duels** (`duels.py`, `DuelRoom`, `DuelStage`): two versions, left / right / same / both bad, only after both handovers were heard. 24 real ones are rendered.
+- **Export and learning** (`review_export.py`, `evidence.py`, `preference.py`, `duel_sampler.py`, `learn_cli.py`): labels without mixing kinds of evidence, songs split into families and partitions, small shadow models with held-out checks, a contextual dueling bandit with logged probabilities. Real data gives `insufficient_data`; no model was trained on it. Long-horizon RL is not built.
+- **Release check** (`release.py`): fails closed on a lone win, one listener on one song, identical or missing versions, unheard votes, only ties, only both bad, or a stale benchmark. On hold until Q17 and Q18.
+- **Evaluation** (E26): on 40 untouched pairs rule-3 is clean by the new diagnostics 29 times against 7, and by critic v3 25 against 29. The critic sees no gain.
+- **Fixed on the way:** songs measured for the first time could carry numpy numbers in an ad-lib's times, and the plan couldn't be saved. The values are the same.
+- **Memory:** ENG-048 to 051 and Q19 added; `engine/CLAUDE.md`, `web/CLAUDE.md`, ProjectState, Data, Experiments and Decisions updated.
+- **Gate:** engine 490 tests, ruff check and format clean; web `npm run verify` green, 70 tests and the build. Checked in a real browser against the real engine as a `test-` listener, at 390 to 1440 px. No votes by people, none in `library/_arena/`.
+
+## 2026-12-16 - Rule-3 engine and comparison sets, work in progress (ENG-040 to 046, collaborator + Claude Opus 5.5)
+
+Implements the first part of the [implementation plan](notes/research/2026-12-16-engine-and-local-listening-plan.md). **Not finished:** there is no listening app, feedback store, export or learning code yet. Rule-2 stays the default and nothing ships.
+
+- **Experiment root** (`lab.py`, `replay.py`): `~/freereign-local-review` in WSL, a snapshot of the library (digest `ead6c09c19d0`, 10,888 files). `rdj replay --audio 07,13,16` gives 16/16 plan IDs and 3/3 PCM-identical previews.
+- **Rule-3** (`events.py`, `cues.py`, `rule3.py`, `mixplan.py`, `mixrender.py`, `buses.py`): many transition windows per pair, whole pickups, 2 to 16 bars of preparation, separately timed bass and vocal handovers, optional stems with a full-mix fallback.
+- **Diagnostics and search** (`diagnostics.py`, `mixsearch.py`): measures up to four rendered finalists. Critic v3 is unchanged. Diagnostic prices are hand-set priors.
+- **Comparison sets** (`reviewset.py`, `contrasts.py`, `review_cli.py`, `review_sets/pilot01.json`): `rdj review prepare|build|verify`, three versions on one span at one loudness.
+- **Reel window recall** (run `42b070bbac524349`, 38 usable): within one bar on both sides, the 24-window budget gives top-1/5/20 of 1/3/5 and any 6; uncapped gives any 24, against 18 for rule-2. More moments can be reached, but ranking is no better than rule-2.
+- **On the eight development pairs** rule-3's finalists measure fewer faults than rule-2's plans. The two planners' scores are on different scales. Nobody has listened to rule-3, so this says nothing about whether it sounds better.
+- **Found, not fixed:** the default renderer's Rubber Band stretch drifts 15 to 34 ms over 30 s.
+- **Gate:** ruff check and format clean. `test_rule3`, `test_diagnostics` and `test_reviewset` pass (60). The full pytest gate was **not** re-run after these modules were added. Web is untouched.
+- **Next:** check the `pilot01` render with `rdj review verify --set pilot01`, run the full gate, then the feedback store (`reviewdb.py`, drafted but not saved in the repository), API, `/review` page, export, learning and evaluation.
+
+## 2026-12-16 - Seven listening checks and implementation plan (RES-006, requester + Codex GPT-6)
+
+Added a dated [E25 listening amendment](notes/research/2026-12-16-musical-judgment-and-arena.md) and [implementation plan](notes/research/2026-12-16-engine-and-local-listening-plan.md). Reproduced all seven archived previews at PCM16 and checked the incoming recordings for 02 and 05. Recorded the requester's feedback, the smoothness reference and independent three-way marks in ENG-045–047 and WEB-12. Documentation and private listening only. No engine or web changes, stack gates, votes, training or deployment.
+
+## 2026-12-16 - Musical judgment and Arena research (RES-005, requester + Codex GPT-6)
+
+Added the [research proposal](notes/research/2026-12-16-musical-judgment-and-arena.md) and E24. Measured the eight comparisons, checked 16 preview plans and reranked the 38 usable reel transitions. Identified missing cue choices, incomplete overlap crops and a small-sample gate failure. Added ENG-042–044 and open questions Q17–18. Verified the 25-page PDF layout and 26 external reference links in the exported file. Research only. No engine or web changes, stack gates, model training or human votes.
+
+## 2026-12-16 - Independent transition listening audit (RES-004, requester + Codex GPT-6)
+
+Reviewed the 16 previews and 24 selected reel passages by ear. [E23 audit](notes/audits/2026-12-16-listening-audit.md) documents cue selection, vocal overlap and bass timing. Added ENG-040 and ENG-041 for consideration. Recovered all 16 saved plan IDs and scores, reproduced three original previews sample for sample and checked eight private A/B files outside Git. No engine or web changes, stack tests or human votes.
+
+## 2026-12-16 - Pairing, overlap, beatmatching and learnable transition planning (RES-003) (requester + Codex GPT-6)
+
+- **Why:** the requester asked the DJ research foundation to explain when to choose safe same-style/harmonic routes versus bold cross-genre links, derive overlap and role-handover timing, determine what waveform analysis can and cannot establish for beatmatching, and show how an algorithm can learn and combine transition techniques.
+- **Extended:** `notes/research/2026-12-15-dj-technique-handbook.md` from 28,902 to 36,113 words and from 68 to 76 sources. Added a conditional compatibility model; nine evidence axes; safe, controlled, bold and unsupported risk lanes; qualified genre/Camelot guidance; an overlap derivation procedure and role-transfer topologies; explicit dry/residual overlap; multi-hypothesis beat/downbeat/meter analysis; tempo-octave mathematics for instant and gradual mapping; a hierarchical generate/render/verify/preference pipeline; a stateful transition grammar; staged learning and interaction safeguards; nine additional proposed validation exercises; updated glossary, misconceptions and annotations.
+- **Evidence:** added original work on DJ track selection/order, joint tempo/beat/downbeat estimation, Beat This, all-in-one metrical/functional structure, half/double-tempo errors, pop reason-and-verify planning, sequential preference and context-aware beat decoding. Every new source's scope and limitations are recorded. The decision frameworks remain proposals rather than architecture approval.
+- **Memory:** RES-003 completed in `Backlog.md`; the reference count and extension summary are current in `ProjectState.md` and `notes/README.md`. No project decision changed, so `Decisions.md` was not amended.
+- **Validation:** 177 continuous technique IDs, 12 recipe IDs, 76 unique/resolved HTTPS source definitions, 29 section links, Markdown table shapes, internal links, code fences, control characters, trailing whitespace and `git diff --check`. No audio was listened to or processed; no engine/web code, model, corpus or renderer was changed, so software/audio/GPU gates were not run.
+
+## 2026-12-15 - Comprehensive DJ technique research and shared agent memory (RES-001) (requester + Codex GPT-6)
+
+- **Why:** establish professional-DJ subject-matter context before further DJ-project research/engineering, as requested, and ensure agents share the existing repository memory workflow.
+- **Added:** `notes/research/2026-12-15-dj-technique-handbook.md`: 177 numbered foundation/technique cards across 14 families; 12 original hypothetical worked recipes; 68 source references from practitioner instruction, manuals, historical testimony, technical standards and original research; musical prerequisites, execution and failure modes; genre/event contexts; current Route DJ capability boundaries; source-time, annotation, critic/listening and learning guidance. Source limitations and unvalidated proposals are explicit. No project audio was listened to, processed or approved.
+- **Memory:** AGENTS.md now explicitly repeats the shared startup/closeout checklist while CLAUDE.md stays canonical. Both point to the handbook. Recorded the request/format amendment in Decisions.md, indexed the reference in notes/README.md, and added its status to ProjectState.md. Backlog RES-001 done; RES-002 records stale state-summary contradictions discovered during context gathering.
+- **Validation:** documentation structure, unique/continuous card IDs, source-reference resolution, table/section counts, internal links, code-fence balance and `git diff --check`. No engine/web code changed; their test suites and audio/GPU checks were not run for this documentation-only work.
+
 ## 2026-12-15 — A write-up of the engine for whoever picks it up next (collaborator + Claude Opus 5.5)
 
 - **Why:** the collaborator asked for the work so far, in full detail, with future directions from the owner's guidance ("not making it the absolute instruction"), so another AI can carry on.
