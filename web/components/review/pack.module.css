@@ -1,0 +1,111 @@
+/* The Arena as a page of its own (a listening pack): what differs from the listening room. */
+.header {
+  grid-template-columns: auto 1fr;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: right;
+}
+
+.copy,
+.welcome button {
+  display: inline-flex;
+  min-height: 46px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.copy:hover,
+.welcome button:hover {
+  border-color: var(--accent);
+}
+
+.byHand {
+  display: grid;
+  max-width: 720px;
+  gap: 8px;
+  padding: 0 20px;
+  margin: 12px auto;
+}
+
+.byHand textarea {
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font:
+    16px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+}
+
+.welcome {
+  display: grid;
+  max-width: 600px;
+  gap: 20px;
+  padding: 0 20px;
+  margin: 9vh auto 40px;
+  font-size: 18px;
+}
+
+.welcome h1 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 46px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.welcome > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.welcome > p:last-child {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.welcome .primary {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .header {
+    grid-template-columns: 1fr;
+    padding-top: 14px;
+  }
+
+  .status {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 10px 18px;
+    text-align: left;
+  }
+}

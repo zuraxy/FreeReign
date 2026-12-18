@@ -4,7 +4,10 @@
   (USB drive / shared folder). The receiving machine uses that folder as its songs root.
 - `merge_library`: import analysis results produced on another machine. A result is accepted only
   if its stamp's `source_hash` equals the local track's primary-source sha256, so a result can
-  never be attached to different audio.
+  never be attached to different audio. A person's `overrides.json` travels too, but only to a
+  track that has none locally: an existing one is never edited or overwritten, and a different
+  one is reported for a person to reconcile. Cached reference lyrics (`_lyrics_ref/`, Q7) travel
+  the same way, because lyrics stamps include them.
 """
 
 from __future__ import annotations
@@ -65,7 +68,72 @@ class MergeReport:
     already_current: int = 0
     unknown_track: int = 0
     hash_mismatch: int = 0
+    overrides_copied: int = 0
+    overrides_same: int = 0
+    overrides_kept_yours: int = 0  # a different local overrides.json exists; left untouched
+    overrides_other_audio: int = 0  # the source track was analyzed from different audio
+    references_copied: int = 0
+    references_same: int = 0
+    references_kept_yours: int = 0
     details: list[str] = field(default_factory=list)
+
+
+def _merge_reference(
+    track_id: str, source_root: Path, dest: Library, report: MergeReport, dry_run: bool
+) -> None:
+    """Copy another machine's cached reference lyrics (Q7) only where none exists. Lyrics stamps
+    include the reference, so without it merged lyrics would look stale and be redone."""
+    src = Library(source_root).reference_lyrics_path(track_id)
+    if not src.is_file():
+        return
+    target = dest.reference_lyrics_path(track_id)
+    if target.is_file():
+        if read_json(target) == read_json(src):
+            report.references_same += 1
+        else:
+            report.references_kept_yours += 1
+            report.details.append(
+                f"{track_id}: your reference lyrics differ from the incoming ones; kept yours"
+            )
+        return
+    if not dry_run:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(f".{target.name}.merge.tmp")
+        shutil.copy2(src, tmp)
+        tmp.replace(target)
+    report.references_copied += 1
+
+
+def _merge_overrides(
+    tdir: Path, dest: Library, local_hash: str, report: MergeReport, dry_run: bool
+) -> None:
+    """Copy another machine's overrides.json only where none exists (engine invariant 4)."""
+    src = tdir / "overrides.json"
+    if not src.is_file():
+        return
+    source_track = read_json(tdir / "track.json") or {}
+    if (source_track.get("primary_source") or {}).get("sha256") != local_hash:
+        # Corrections such as a beat grid only make sense for the audio they were made on.
+        report.overrides_other_audio += 1
+        report.details.append(f"{tdir.name}/overrides.json: different source audio, skipped")
+        return
+    target = dest.track_dir(tdir.name) / "overrides.json"
+    if target.is_file():
+        if read_json(target) == read_json(src):
+            report.overrides_same += 1
+        else:
+            report.overrides_kept_yours += 1
+            report.details.append(
+                f"{tdir.name}/overrides.json: yours differs from the incoming one; kept yours, "
+                f"compare with {src}"
+            )
+        return
+    if not dry_run:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp = target.with_name(".overrides.json.merge.tmp")
+        shutil.copy2(src, tmp)
+        tmp.replace(target)
+    report.overrides_copied += 1
 
 
 def merge_library(source_root: Path, dest: Library, dry_run: bool = False) -> MergeReport:
@@ -80,6 +148,9 @@ def merge_library(source_root: Path, dest: Library, dry_run: bool = False) -> Me
             report.unknown_track += 1
             continue
         local_hash = local["primary_source"]["sha256"]
+        _merge_overrides(tdir, dest, local_hash, report, dry_run)
+        # Before the analysis JSON, so a merged lyrics result is never fresh without its input.
+        _merge_reference(tdir.name, source_root, dest, report, dry_run)
         for ajson in sorted((tdir / "analysis").glob("*.json")):
             incoming = read_json(ajson) or {}
             stamp = incoming.get("stamp") or {}

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from rdj.config import Paths
+from rdj.config import PARTY_PLAYLISTS, Paths
 from rdj.manifest import ManifestTrack, SourceResolver, read_manifest
 from rdj.store import TRACK_SCHEMA, Library, sha256_file
 
@@ -101,7 +101,8 @@ def ingest(paths: Paths, progress: Callable[[int, int], None] | None = None) -> 
 def select_tracks(
     lib: Library, selection: str, ids: Iterable[str] | None = None
 ) -> list[dict[str, Any]]:
-    """`mvp` | `all` | explicit IDs. Only tracks with an available audio source are returned."""
+    """`mvp` | `party` | `all` | explicit IDs. Only tracks with an available audio source are
+    returned. `party` = on a Bar/Club Party playlist (Q4, `config.PARTY_PLAYLISTS`)."""
     wanted = set(ids or [])
     out = []
     for rec in lib.iter_tracks():
@@ -110,6 +111,10 @@ def select_tracks(
         if wanted:
             if rec["track_id"] in wanted:
                 out.append(rec)
-        elif selection == "all" or (selection == "mvp" and rec.get("mvp")):
+        elif (
+            selection == "all"
+            or (selection == "mvp" and rec.get("mvp"))
+            or (selection == "party" and PARTY_PLAYLISTS.intersection(rec.get("playlists") or []))
+        ):
             out.append(rec)
     return out

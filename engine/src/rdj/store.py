@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 TRACK_SCHEMA = 1
+REFERENCE_LYRICS_DIR = "_lyrics_ref/lrclib"  # under the library root (Q7)
 
 
 # --------------------------------------------------------------------------- files
@@ -148,3 +149,15 @@ class Library:
 
     def load_overrides(self, track_id: str) -> dict[str, Any]:
         return read_json(self.track_dir(track_id) / "overrides.json") or {}
+
+    def reference_lyrics_path(self, track_id: str) -> Path:
+        """Cached LRCLIB reply for a track (Q7), written by `scripts/lyrics_reference.py`.
+        Copyrighted text: lives only in the gitignored library."""
+        return self.root / REFERENCE_LYRICS_DIR / f"{track_id}.json"
+
+    def load_reference_lyrics(self, track_id: str) -> dict[str, Any] | None:
+        """The reference if one was found and has lyrics; None for no file or a cached miss."""
+        ref = read_json(self.reference_lyrics_path(track_id))
+        if not ref or not ref.get("found") or not ref.get("plainLyrics"):
+            return None
+        return ref

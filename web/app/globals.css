@@ -221,7 +221,9 @@ a:focus-visible {
   box-shadow: var(--shadow-soft);
 }
 
-.more-menu__panel button {
+.more-menu__panel button,
+.more-menu__panel a {
+  display: block;
   width: 100%;
   padding: 10px;
   border: 0;
@@ -229,9 +231,11 @@ a:focus-visible {
   background: transparent;
   color: var(--text);
   text-align: left;
+  text-decoration: none;
   font-size: 12px;
 }
 
+.more-menu__panel a:hover,
 .more-menu__panel button:hover {
   background: var(--surface-muted);
 }

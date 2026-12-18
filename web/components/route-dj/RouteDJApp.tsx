@@ -1,10 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { AlertTriangle, LoaderCircle, RotateCcw } from "lucide-react";
+import { createCommandQueue } from "@/lib/music-engine/commandQueue";
 import type { MusicEngine } from "@/lib/music-engine/MusicEngine";
-import { MockMusicEngine } from "@/lib/music-engine/MockMusicEngine";
-import type { RouteMode } from "@/lib/music-engine/types";
+import { createMusicEngine } from "@/lib/music-engine/createMusicEngine";
+import type { PlaybackState, RouteMode } from "@/lib/music-engine/types";
 import { createLoadingState, routeDJReducer } from "@/lib/route-dj/reducer";
 import { getSelectedCandidate, serializeRoute } from "@/lib/route-dj/selectors";
 import { AddNextPanel } from "@/components/route-dj/AddNextPanel";
@@ -27,7 +35,7 @@ const focusAddNextButton = () => {
 
 export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
   const engine = useMemo(
-    () => suppliedEngine ?? new MockMusicEngine(),
+    () => suppliedEngine ?? createMusicEngine(),
     [suppliedEngine],
   );
   const [state, dispatch] = useReducer(
@@ -38,10 +46,44 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
   const [addNextOpen, setAddNextOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [wildcardLoading, setWildcardLoading] = useState(false);
+  // WEB-4: route commands run one at a time; playback results carry the route epoch they
+  // were issued in and are dropped if the route changed before they came back.
+  const commands = useMemo(() => createCommandQueue(), []);
+  const routeEpoch = useRef(0);
+  // Clock ticks and user seeks run one at a time in their own queue (route commands can take
+  // seconds while a transition renders, and ticks must not wait for them). A user seek bumps
+  // the epoch when issued and when done, so a tick issued before or during it neither
+  // reaches the engine nor lands afterwards.
+  const playbackCommands = useMemo(() => createCommandQueue(), []);
+  const seekTo = useCallback(
+    (position: number) => {
+      routeEpoch.current += 1; // ticks issued before this seek
+      void playbackCommands
+        .run(async () => {
+          const playback = await engine.seek(position);
+          routeEpoch.current += 1; // ticks issued while it ran
+          return playback;
+        })
+        .then((playback) => dispatch({ type: "playbackUpdated", playback }));
+    },
+    [engine, playbackCommands],
+  );
+  const changeRoute = useCallback(
+    <T,>(change: () => Promise<T>) =>
+      commands.run(async () => {
+        routeEpoch.current += 1;
+        try {
+          return await change();
+        } finally {
+          routeEpoch.current += 1;
+        }
+      }),
+    [commands],
+  );
 
   const loadSession = useCallback(async () => {
     try {
-      const session = await engine.getInitialSession();
+      const session = await changeRoute(() => engine.getInitialSession());
       dispatch({ type: "sessionLoaded", session });
     } catch (error) {
       dispatch({
@@ -52,7 +94,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
             : "The mock route could not be loaded",
       });
     }
-  }, [engine]);
+  }, [changeRoute, engine]);
 
   useEffect(() => {
     void loadSession();
@@ -77,7 +119,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
     }
     dispatch({ type: "recommendationsLoading" });
     try {
-      const session = await engine.advanceToNextTrack();
+      const session = await changeRoute(() => engine.advanceToNextTrack());
       dispatch({
         type: "routeAdvanced",
         session,
@@ -92,36 +134,44 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
             : "Could not advance the route",
       });
     }
-  }, [engine, state.queue.length]);
+  }, [changeRoute, engine, state.queue.length]);
 
+  // One tick a second while playing. It re-arms on every playback result (a new object even
+  // when the position is unchanged, as a real engine can report while audio stalls), so the
+  // loop never stops on a repeated position.
   useEffect(() => {
     if (state.playback.status !== "playing") return;
     const timer = window.setTimeout(() => {
+      const epoch = routeEpoch.current;
+      const current = (playback: PlaybackState | null) => {
+        if (playback && epoch === routeEpoch.current) {
+          dispatch({ type: "playbackUpdated", playback });
+        }
+      };
+      const tick = (position: number) =>
+        playbackCommands.run(async () =>
+          epoch === routeEpoch.current ? engine.seek(position) : null,
+        );
       const nextPosition = state.playback.positionSeconds + 1;
       if (nextPosition >= state.currentTrack.durationSeconds) {
         if (state.queue.length > 0) {
           void handleAdvance();
         } else {
-          void engine
-            .seek(state.currentTrack.durationSeconds)
-            .then(() => engine.pause())
-            .then((playback) =>
-              dispatch({ type: "playbackUpdated", playback }),
-            );
+          void tick(state.currentTrack.durationSeconds)
+            .then((playback) => (playback ? engine.pause() : null))
+            .then(current);
         }
         return;
       }
-      void engine.seek(nextPosition).then((playback) => {
-        dispatch({ type: "playbackUpdated", playback });
-      });
+      void tick(nextPosition).then(current);
     }, 1000);
     return () => window.clearTimeout(timer);
   }, [
     engine,
     handleAdvance,
+    playbackCommands,
     state.currentTrack.durationSeconds,
-    state.playback.positionSeconds,
-    state.playback.status,
+    state.playback,
     state.queue.length,
   ]);
 
@@ -131,24 +181,26 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
       source: "recommendation" | "library" | "wildcard" = "recommendation",
     ) => {
       try {
-        const result = await engine.queueTrack(trackId, source);
-        dispatch({
-          type: "queueUpdated",
-          queue: result.queue,
-          message: result.message,
-        });
-        if (result.added) {
+        await commands.run(async () => {
+          const result = await engine.queueTrack(trackId, source);
           dispatch({
-            type: "transitionUpdated",
-            transition: {
-              status: "preparing",
-              trackId,
-              message: "Preparing the next mock transition",
-            },
+            type: "queueUpdated",
+            queue: result.queue,
+            message: result.message,
           });
-          const transition = await engine.prepareNextTrack();
-          dispatch({ type: "transitionUpdated", transition });
-        }
+          if (result.added) {
+            dispatch({
+              type: "transitionUpdated",
+              transition: {
+                status: "preparing",
+                trackId,
+                message: "Preparing the next mock transition",
+              },
+            });
+            const transition = await engine.prepareNextTrack();
+            dispatch({ type: "transitionUpdated", transition });
+          }
+        });
       } catch (error) {
         dispatch({
           type: "transitionUpdated",
@@ -169,11 +221,11 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
         });
       }
     },
-    [engine],
+    [commands, engine],
   );
 
   const handleRemove = async (trackId: string) => {
-    const result = await engine.removeQueuedTrack(trackId);
+    const result = await commands.run(() => engine.removeQueuedTrack(trackId));
     dispatch({
       type: "queueUpdated",
       queue: result.queue,
@@ -185,7 +237,9 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
     trackId: string,
     direction: "earlier" | "later",
   ) => {
-    const result = await engine.reorderQueuedTrack(trackId, direction);
+    const result = await commands.run(() =>
+      engine.reorderQueuedTrack(trackId, direction),
+    );
     dispatch({
       type: "queueUpdated",
       queue: result.queue,
@@ -196,7 +250,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
   const handleWildcard = useCallback(async () => {
     setWildcardLoading(true);
     try {
-      const candidate = await engine.selectWildcard();
+      const candidate = await commands.run(() => engine.selectWildcard());
       dispatch({ type: "focusCandidate", trackId: candidate.track.id });
       dispatch({ type: "selectCandidate", trackId: candidate.track.id });
       dispatch({
@@ -211,7 +265,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
     } finally {
       setWildcardLoading(false);
     }
-  }, [engine]);
+  }, [commands, engine]);
 
   const handleTogglePlayback = useCallback(async () => {
     const playback =
@@ -222,7 +276,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
   }, [engine, state.playback.status]);
 
   const handlePrevious = async () => {
-    const session = await engine.returnToPreviousTrack();
+    const session = await changeRoute(() => engine.returnToPreviousTrack());
     dispatch({
       type: "routeAdvanced",
       session,
@@ -231,7 +285,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
   };
 
   const handleReset = async () => {
-    const session = await engine.reset();
+    const session = await changeRoute(() => engine.reset());
     dispatch({
       type: "routeAdvanced",
       session,
@@ -377,11 +431,7 @@ export function RouteDJApp({ engine: suppliedEngine }: RouteDJAppProps) {
         onTogglePlayback={() => void handleTogglePlayback()}
         onPrevious={() => void handlePrevious()}
         onNext={() => void handleAdvance()}
-        onSeek={(position) =>
-          void engine
-            .seek(position)
-            .then((playback) => dispatch({ type: "playbackUpdated", playback }))
-        }
+        onSeek={seekTo}
         onVolume={(volume) =>
           void engine
             .setVolume(volume)

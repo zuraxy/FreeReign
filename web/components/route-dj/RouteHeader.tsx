@@ -117,6 +117,10 @@ export function RouteHeader({
               >
                 View keyboard controls
               </button>
+              {/* A full page load, so this player stops and lets go of its audio */}
+              <a href="/review" role="menuitem">
+                Open listening room
+              </a>
             </div>
           )}
         </div>

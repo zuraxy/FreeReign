@@ -142,8 +142,11 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
-# Local reference media (downloaded Instagram reels, MP3s, metadata) - never commit
-/reels/
+# Local reference media (downloaded Instagram reels and MP3s) - never commit. The two text
+# inventories are tracked (owner, 14 Dec 2026), see Data.md
+/reels/*
+!/reels/collection.json
+!/reels/metadata.csv
 
 # Local music library and derived analysis store - never commit
 /songs/

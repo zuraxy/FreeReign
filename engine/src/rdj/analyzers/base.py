@@ -42,6 +42,28 @@ class TrackContext:
         return f"{self.record.get('artists', '?')} - {self.record.get('title', '?')}"
 
 
+def load_dependency(
+    ctx: TrackContext, analyzer: str, artifact: str | None = None
+) -> dict[str, Any] | None:
+    """Another analyzer's stored result for this track, if it was computed from this track's
+    audio (and, given `artifact`, that artifact file exists). None otherwise."""
+    res = ctx.library.load_analysis(ctx.track_id, analyzer)
+    if not res or res.get("stamp", {}).get("source_hash") != ctx.source_hash:
+        return None
+    if artifact is not None:
+        rel = res.get("artifacts", {}).get(artifact)
+        if not rel or not (ctx.track_dir / rel).is_file():
+            return None
+    return res
+
+
+def dependency_tag(res: dict[str, Any]) -> str:
+    """What a dependent analyzer puts in its stamp params for a result it consumed, so a new
+    model or version of that result makes the dependent stale (engine invariant 2)."""
+    s = res["stamp"]
+    return f"{s['model']}@v{s['version']}"
+
+
 class Analyzer(ABC):
     name: str
     version: str

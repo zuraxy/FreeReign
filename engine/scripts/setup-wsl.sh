@@ -31,7 +31,7 @@ fi
 
 cd "$ENGINE_DIR"
 echo "==> Installing Python 3.11 + dependencies (first run downloads ~3-5 GB; takes a while)"
-uv sync --extra heavy --extra "$TORCH_BUILD"
+uv sync --extra heavy --extra light --extra render --extra api --extra style --extra "$TORCH_BUILD"
 
 echo "==> Checking the setup"
 uv run rdj doctor || true
